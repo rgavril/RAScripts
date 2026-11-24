@@ -2,6 +2,9 @@
 // #ID = 1463
 
 // #section Memory Addresses
+    FALSE = 0x00
+    TRUE = 0x01
+
     function stageId() => byte(0x0031)
         ZONE_0 = 0x00
         ZONE_A = 0x01
@@ -53,6 +56,7 @@
     function player2Lives() => low4(0x005e4) * 10 + low4(0x05e6)
     function player1Flowers00X() => low4(0x05ae)
     function player2Flowers00X() => low4(0x05de)
+    function twoPlayerGame() => byte(0x0050)
 // #endsection Memory Addresses
 
 // #section Frames
@@ -164,6 +168,30 @@
 
         return measured(targetCondition, once(primingCondition)) && cancelConditions
     }
+
+    function triggerChipAndDoll(zone) {
+        zoneMusic = ZONE_MUSIC[zone]
+
+        zoneSections = ZONE_SECTION[zone]
+        zoneFirstSection = zoneSections[0]
+        zoneLastSection = array_pop(zoneSections)
+
+        primingCondition =
+            stageSection() == zoneFirstSection
+            && soundQueue(soundQueueIndex()) == zoneMusic
+
+        targetCondition =
+            stageSection() == zoneLastSection
+            && frameStageCompleted()
+
+        cancelConditions = 
+            never(stageId() != zone)
+            && never(twoPlayerGame() == FALSE)
+            && never(framePlayerDeath(1))
+            && never(framePlayerDamaged(2))
+
+        return once(primingCondition) && cancelConditions && trigger_when(targetCondition)
+    }
 // #endsection Triggers
 
 // #section Achievements
@@ -173,12 +201,12 @@
     achievement(id = 11396, title = "Rescue Rangers B (The Diner)", description = "Clear Zone B", points = 3, trigger = triggerZoneClear(ZONE_B))
     achievement(id = 11397, title = "Rescue Rangers C (The Library)", description = "Clear Zone C", points = 4, trigger = triggerZoneClear(ZONE_C))
     achievement(id = 11398, title = "Rescue Rangers D (The Toy Store)", description = "Clear Zone D", points = 4, trigger = triggerZoneClear(ZONE_D))
-    achievement(id = 11399, title = "Rescue Rangers E (The Park)", description = "Clear Zone E", points = 5, trigger = triggerZoneClear(ZONE_E), type = "progression")
+    achievement(id = 11399, title = "Rescue Rangers E (The Park)", description = "Clear Zone E", points = 5, trigger = triggerZoneClear(ZONE_E))
     achievement(id = 11400, title = "Rescue Rangers F (The Factory)", description = "Clear Zone F", points = 5, trigger = triggerZoneClear(ZONE_F))
     achievement(id = 11401, title = "Rescue Rangers G (The Casino)", description = "Clear Zone G", points = 5, trigger = triggerZoneClear(ZONE_G), type = "progression")
     achievement(id = 11402, title = "Rescue Rangers H (The Sewers)", description = "Clear Zone H", points = 5, trigger = triggerZoneClear(ZONE_H), type = "progression")
     achievement(id = 11403, title = "Rescue Rangers I (The Bureau)", description = "Clear Zone I", points = 5, trigger = triggerZoneClear(ZONE_I), type = "progression")
-    achievement(id = 11404, title = "Rescue Rangers J (The Post Office)", description = "Clear Zone J", points = 5, trigger = triggerZoneClear(ZONE_J), type = "progression")
+    achievement(id = 11404, title = "Rescue Rangers J (The Post Office)", description = "Clear Zone J", points = 5, trigger = triggerZoneClear(ZONE_J), type = "win_condition")
 
     // Deathless Achievements
     achievement(id = 11405, title = "Monty's Challenge 0 (The Lab)", description = "Clear Zone 0 without dying", points = 5, trigger = triggerZoneDeathless(ZONE_0))
@@ -218,4 +246,17 @@
     achievement(id = 41618, title = "Rodent Philatelist H (Sewers)", description = "Collect 110 single and pairs of flower stamps in Zone H without dying", points = 10, trigger = triggerFlowers(ZONE_H, 110))
     achievement(id = 41619, title = "Rodent Philatelist I (The Bureau)", description = "Collect 65 single and pairs of flower stamps in Zone I without dying", points = 10, trigger = triggerFlowers(ZONE_I, 65))
     achievement(id = 41620, title = "Rodent Philatelist J (The Post Office)", description = "Collect 55 single and pairs of flower stamps in Zone J without dying", points = 10, trigger = triggerFlowers(ZONE_J, 55))
+
+    // Chip and Doll Achievements
+    achievement(id = 41621, title = "The Adventures of Chip 'n Doll 0 (The Lab)", description = "Clear Zone 0 as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 10, trigger = triggerChipAndDoll(ZONE_0))
+    achievement(id = 41622, title = "The Adventures of Chip 'n Doll A (The Tree)", description = "Clear Zone A as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_A))
+    achievement(id = 43809, title = "The Adventures of Chip 'n Doll B (The Diner)", description = "Clear Zone B as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_B))
+    achievement(id = 41623, title = "The Adventures of Chip 'n Doll C (The Library)", description = "Clear Zone C as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_C))
+    achievement(id = 41624, title = "The Adventures of Chip 'n Doll D (The Toy Store)", description = "Clear Zone D as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_D))
+    achievement(id = 41625, title = "The Adventures of Chip 'n Doll F (The Factory)", description = "Clear Zone F as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_F))
+    achievement(id = 41626, title = "The Adventures of Chip 'n Doll G (The Casino)", description = "Clear Zone G as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_G))
+    achievement(id = 41627, title = "The Adventures of Chip 'n Doll H (The Sewers)", description = "Clear Zone H as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_H))
+    achievement(id = 41628, title = "The Adventures of Chip 'n Doll I (The Bureau)", description = "Clear Zone I as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 50, trigger = triggerChipAndDoll(ZONE_I))
+    achievement(id = 43810, title = "The Adventures of Chip 'n Doll J (The Post Office)", description = "Clear Zone J as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 50, trigger = triggerChipAndDoll(ZONE_J))
+    
 // #endsection Achievements
