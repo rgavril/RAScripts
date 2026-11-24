@@ -377,6 +377,7 @@
             && inDemo() == IN_DEMO_NO
             && activePlayer() == ACTIVE_PLAYER_1
             && lives() > prev(lives())
+            && hudVisibility() == HUD_VISIBLE
     }
 
     function triggerScore(targetScore) {
