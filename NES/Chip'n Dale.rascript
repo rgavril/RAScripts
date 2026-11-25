@@ -75,11 +75,11 @@
     function framePlayerDamaged(player) {
         if (player == 1) {
             return 
-                prev(player1InvincibilityFrames()) != 0x3b 
+                prev(player1InvincibilityFrames()) == 0x00
                 && player1InvincibilityFrames() == 0x3b
         } else if (player == 2) {
             return 
-                prev(player2InvincibilityFrames()) != 0x3b 
+                prev(player2InvincibilityFrames()) == 0x00 
                 && player2InvincibilityFrames() == 0x3b
         }
     }
