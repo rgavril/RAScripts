@@ -54,9 +54,15 @@
     function player2InvincibilityFrames() => byte(0x005f)
     function player1Lives() => low4(0x005b4) * 10 + low4(0x05b6)
     function player2Lives() => low4(0x005e4) * 10 + low4(0x05e6)
+    function player1Stars() => low4(0x05b0) * 10 + low4(0x05b2)
+    function player2Stars() => low4(0x05e0) * 10 + low4(0x05e2)
     function player1Flowers00X() => low4(0x05ae)
     function player2Flowers00X() => low4(0x05de)
     function twoPlayerGame() => byte(0x0050)
+    function demoPlay() => byte(0x00b8)
+    function player1Active() => byte(0x04d0)
+    function player2Active() => byte(0x04d1)
+        PLAYER_IS_ACTIVE = 0x80
 // #endsection Memory Addresses
 
 // #section Frames
@@ -169,6 +175,35 @@
         return measured(targetCondition, once(primingCondition)) && cancelConditions
     }
 
+    function triggerStars(targetCount) {
+        return 
+            measured(
+                tally(targetCount,
+                    prev(player1Stars()) < player1Stars(),
+                    prev(player2Stars()) < player2Stars()
+                )
+            )
+            && never(framePlayerDeath(1))
+            && never(framePlayerDeath(2))
+            && never(demoPlay() == TRUE)
+    }
+
+    function triggerLives(targetLives) {
+        return
+            demoPlay() == FALSE
+            && (
+                (
+                    player1Active() == PLAYER_IS_ACTIVE
+                    && prev(player1Lives()) == targetLives - 1 
+                    && player1Lives() == targetLives
+                ) || (
+                    player2Active() == PLAYER_IS_ACTIVE
+                    && prev(player2Lives()) == targetLives - 1 
+                    && player2Lives() == targetLives
+                )
+            )
+    }
+
     function triggerChipAndDoll(zone) {
         zoneMusic = ZONE_MUSIC[zone]
 
@@ -247,6 +282,13 @@
     achievement(id = 41619, title = "Rodent Philatelist I (The Bureau)", description = "Collect 65 single and pairs of flower stamps in Zone I without dying", points = 10, trigger = triggerFlowers(ZONE_I, 65))
     achievement(id = 41620, title = "Rodent Philatelist J (The Post Office)", description = "Collect 55 single and pairs of flower stamps in Zone J without dying", points = 10, trigger = triggerFlowers(ZONE_J, 55))
 
+    // Star Collection Achievements
+    achievement(id = 41629, title = "One-Star Squirrel", description = "Pick up 7 stars without dying", points = 5, trigger = triggerStars(7))
+    achievement(id = 41630, title = "Two-Star Squirrel", description = "Pick up 15 stars without dying", points = 5, trigger = triggerStars(15))
+    achievement(id = 41631, title = "Three-Star Squirrel", description = "Pick up 25 stars without dying", points = 10, trigger = triggerStars(25))
+    achievement(id = 41632, title = "Four-Star Squirrel", description = "Pick up 50 stars without dying", points = 25, trigger = triggerStars(50))
+    achievement(id = 41633, title = "Five-Star Squirrel", description = "Pick up 75 stars without dying", points = 50, trigger = triggerStars(75))
+
     // Chip and Doll Achievements
     achievement(id = 41621, title = "The Adventures of Chip 'n Doll 0 (The Lab)", description = "Clear Zone 0 as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 10, trigger = triggerChipAndDoll(ZONE_0))
     achievement(id = 41622, title = "The Adventures of Chip 'n Doll A (The Tree)", description = "Clear Zone A as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_A))
@@ -258,5 +300,7 @@
     achievement(id = 41627, title = "The Adventures of Chip 'n Doll H (The Sewers)", description = "Clear Zone H as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 25, trigger = triggerChipAndDoll(ZONE_H))
     achievement(id = 41628, title = "The Adventures of Chip 'n Doll I (The Bureau)", description = "Clear Zone I as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 50, trigger = triggerChipAndDoll(ZONE_I))
     achievement(id = 43810, title = "The Adventures of Chip 'n Doll J (The Post Office)", description = "Clear Zone J as Chip while carrying Dale through the stage without Dale taking damage nor pressing any buttons, or Chip dying", points = 50, trigger = triggerChipAndDoll(ZONE_J))
+
+    achievement(id = 43811, title = "The Catmunk", description = "Have 9 lives", points = 10, trigger = triggerLives(9))
     
 // #endsection Achievements
