@@ -5,6 +5,7 @@
     FALSE = 0x00
     TRUE = 0x01
 
+    function stageIdBonus() => byte(0x0037)
     function stageId() => byte(0x0031)
         ZONE_0 = 0x00
         ZONE_A = 0x01
@@ -33,6 +34,10 @@
             ZONE_J: [0x00, 0x15, 0x16]
         }
     function stageClearTimer() => byte(0x006d)
+    function loadedMusic() => byte(0x00d9)
+        MUSIC_ATTRACT_MODE = 0x07
+        MUSIC_MAP = 0x09
+        MUSIC_BONUS = 0x0c
     function soundQueueIndex() => byte(0x00db)
     function soundQueue(index) => byte(0x00dc + index)
         ZONE_MUSIC = {
@@ -49,13 +54,14 @@
             ZONE_J: 0x04,
             ZONE_BONUS: 0x0c
         }
-
     function player1InvincibilityFrames() => byte(0x005e)
     function player2InvincibilityFrames() => byte(0x005f)
     function player1Lives() => low4(0x005b4) * 10 + low4(0x05b6)
     function player2Lives() => low4(0x005e4) * 10 + low4(0x05e6)
     function player1Stars() => low4(0x05b0) * 10 + low4(0x05b2)
     function player2Stars() => low4(0x05e0) * 10 + low4(0x05e2)
+    function player1Flowers() => low4(0x05aa) * 100 + low4(0x05ac) * 10 + low4(0x05ae)
+    function player2Flowers() => low4(0x05da) * 100 + low4(0x05dc) * 10 + low4(0x05de)
     function player1Flowers00X() => low4(0x05ae)
     function player2Flowers00X() => low4(0x05de)
     function twoPlayerGame() => byte(0x0050)
@@ -63,6 +69,12 @@
     function player1Active() => byte(0x04d0)
     function player2Active() => byte(0x04d1)
         PLAYER_IS_ACTIVE = 0x80
+    function player1Character() => byte(0x0340)
+        CHARACTER_CHIP = 0x01
+        CHARACTER_DALE = 0x0d
+    function continuesLeft() => byte(0x00f8)
+    function player1Hearts() => 3 - (bit7(0x0208) + bit7(0x020c) + bit7(0x0210))
+    function player2Hearts() => 3 - (bit7(0x021c) + bit7(0x0220) + bit7(0x0224))
 // #endsection Memory Addresses
 
 // #section Frames
@@ -304,3 +316,91 @@
     achievement(id = 43811, title = "The Catmunk", description = "Have 9 lives", points = 10, trigger = triggerLives(9))
     
 // #endsection Achievements
+
+// #section Rich Presence
+    stageLookup = {
+        ZONE_0: "Zone 0", //: The Lab",
+        ZONE_A: "Zone A", //: The Tree",
+        ZONE_B: "Zone B", //: The Diner",
+        ZONE_C: "Zone C", //: The Library",
+        ZONE_D: "Zone D", //: The Toy Store",
+        ZONE_F: "Zone F", //: The Factory",
+        ZONE_G: "Zone G", //: The Casino",
+        ZONE_H: "Zone H", //: The Sewers",
+        ZONE_I: "Zone I", //: The Bureau",
+        ZONE_J: "Zone J" //: The Post Office"
+    }
+
+    stageNameLookup = {
+        ZONE_0: "The Lab",
+        ZONE_A: "The Tree",
+        ZONE_B: "The Diner",
+        ZONE_C: "The Library",
+        ZONE_D: "The Toy Store",
+        ZONE_F: "The Factory",
+        ZONE_G: "The Casino",
+        ZONE_H: "The Sewers",
+        ZONE_I: "The Bureau",
+        ZONE_J: "The Post Office"
+    }
+
+    characterLookup = {
+        CHARACTER_CHIP: "Chip",
+        CHARACTER_DALE: "Dale"
+    }
+
+    rich_presence_conditional_display(
+        loadedMusic() == MUSIC_ATTRACT_MODE,
+        "In Attract Mode"
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() == MUSIC_MAP && twoPlayerGame() == TRUE,
+        "World Map · Chip: {0} Lives · Dale: {1} Lives",
+        rich_presence_value("Lives", player1Lives()),
+        rich_presence_value("Lives", player2Lives())
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() == MUSIC_MAP && twoPlayerGame() == FALSE,
+        "World Map · {0}: {1} Lives",
+        rich_presence_lookup("Character", player1Character(), characterLookup, "Chip"),
+        rich_presence_value("Lives", player1Lives())
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() == MUSIC_BONUS && twoPlayerGame() == TRUE,
+        "{0}: Bonus Stage · Chip: {1} Lives · Dale: {2} Lives",
+        rich_presence_lookup("Zone", stageIdBonus(), stageLookup, "Unknown"),
+        rich_presence_value("Lives", player1Lives()),
+        rich_presence_value("Lives", player2Lives())
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() == MUSIC_BONUS && twoPlayerGame() == FALSE,
+        "{0}: Bonus Stage · {1}: {2} Lives",
+        rich_presence_lookup("Zone", stageIdBonus(), stageLookup, "Unknown"),
+        rich_presence_lookup("Character", player1Character(), characterLookup, "Chip"),
+        rich_presence_value("Lives", player1Lives())
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() != MUSIC_ATTRACT_MODE && twoPlayerGame() == TRUE,
+        "{0}: {1} · Chip: {2} Lives · Dale: {3} Lives",
+        rich_presence_lookup("Zone", stageId(), stageLookup, "Unknown"),
+        rich_presence_lookup("ZoneName", stageId(), stageNameLookup, "Unknown"),
+        rich_presence_value("Lives", player1Lives()),
+        rich_presence_value("Lives", player2Lives())
+    )
+
+    rich_presence_conditional_display(
+        loadedMusic() != MUSIC_ATTRACT_MODE && twoPlayerGame() == FALSE,
+        "{0}: {1} · {2}: {3} Lives",
+        rich_presence_lookup("Zone", stageId(), stageLookup, "Unknown"),
+        rich_presence_lookup("ZoneName", stageId(), stageNameLookup, "Unknown"),
+        rich_presence_lookup("Character", player1Character(), characterLookup, "Chip"),
+        rich_presence_value("Lives", player1Lives())
+    )
+
+    rich_presence_display("Playing Chip 'n Dale: Rescue Rangers")
+// #endsection Rich Presence
