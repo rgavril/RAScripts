@@ -98,9 +98,9 @@
 
     function framePlayerDeath(player) {
         if (player == 1) {
-            return prev(player1Lives()) > player1Lives()
+            return prev(player1Lives()) > player1Lives() || prev(player1Lives()) == 0x00 && framePlayerDamaged(1)
         } else if (player == 2) {
-            return prev(player2Lives()) > player2Lives()
+            return prev(player2Lives()) > player2Lives() || prev(player2Lives()) == 0x00 && framePlayerDamaged(2)
         }
     }
 // #endsection Frames
