@@ -38,6 +38,7 @@
         MUSIC_ATTRACT_MODE = 0x07
         MUSIC_MAP = 0x09
         MUSIC_BONUS = 0x0c
+        MUSIC_GAME_OVER = 0x0b
     function soundQueueIndex() => byte(0x00db)
     function soundQueue(index) => byte(0x00dc + index)
         ZONE_MUSIC = {
@@ -58,12 +59,13 @@
     function player2InvincibilityFrames() => byte(0x005f)
     function player1Lives() => low4(0x005b4) * 10 + low4(0x05b6)
     function player2Lives() => low4(0x005e4) * 10 + low4(0x05e6)
+
     function player1Stars() => low4(0x05b0) * 10 + low4(0x05b2)
     function player2Stars() => low4(0x05e0) * 10 + low4(0x05e2)
-    function player1Flowers() => low4(0x05aa) * 100 + low4(0x05ac) * 10 + low4(0x05ae)
-    function player2Flowers() => low4(0x05da) * 100 + low4(0x05dc) * 10 + low4(0x05de)
     function player1Flowers00X() => low4(0x05ae)
     function player2Flowers00X() => low4(0x05de)
+    function player1Flowers() => low4(0x05aa) * 100 + low4(0x05ac) * 10 + low4(0x05ae)
+    function player2Flowers() => low4(0x05da) * 100 + low4(0x05dc) * 10 + low4(0x05de)
     function twoPlayerGame() => byte(0x0050)
     function demoPlay() => byte(0x00b8)
     function player1Active() => byte(0x04d0)
@@ -73,6 +75,14 @@
         CHARACTER_CHIP = 0x01
         CHARACTER_DALE = 0x0d
     function continuesLeft() => byte(0x00f8)
+    function player1Heart00X() => byte(0x0208)
+    function player1Heart0X0() => byte(0x020c)
+    function player1HeartX00() => byte(0x0210)
+    function player2Heart00X() => byte(0x021c)
+    function player2Heart0X0() => byte(0x0220)
+    function player2HeartX00() => byte(0x0224)
+        HEART_ON = 0x18
+        HEART_OFF = 0xf8
     function player1Hearts() => 3 - (bit7(0x0208) + bit7(0x020c) + bit7(0x0210))
     function player2Hearts() => 3 - (bit7(0x021c) + bit7(0x0220) + bit7(0x0224))
 // #endsection Memory Addresses
@@ -98,9 +108,9 @@
 
     function framePlayerDeath(player) {
         if (player == 1) {
-            return prev(player1Lives()) > player1Lives() || prev(player1Lives()) == 0x00 && framePlayerDamaged(1)
+            return prev(player1Lives()) > player1Lives() || loadedMusic() == MUSIC_GAME_OVER
         } else if (player == 2) {
-            return prev(player2Lives()) > player2Lives() || prev(player2Lives()) == 0x00 && framePlayerDamaged(2)
+            return prev(player2Lives()) > player2Lives() || loadedMusic() == MUSIC_GAME_OVER
         }
     }
 // #endsection Frames
@@ -404,3 +414,40 @@
 
     rich_presence_display("Playing Chip 'n Dale: Rescue Rangers")
 // #endsection Rich Presence
+
+// #section Leaderboards
+    // Leaderboard : High Score
+    leaderboard(
+        id = 32020,
+        title = "Zipper Challenge Any%",
+        description = "Beat the game losing as few hearts as possible",
+        format = "VALUE",
+        lower_is_better = true,
+        start = 
+            stageId() == ZONE_0 &&
+            demoPlay() == FALSE &&
+            twoPlayerGame() == FALSE &&
+            prior(loadedMusic()) == MUSIC_ATTRACT_MODE && loadedMusic() == ZONE_MUSIC[ZONE_0]
+            ,
+        cancel = 
+            prev(loadedMusic()) == MUSIC_ATTRACT_MODE
+        ,
+        submit =
+            stageId() == ZONE_J &&
+            stageSection() == 0x16 &&
+            frameStageCompleted()
+        ,
+        value = 
+            measured(
+                tally(
+                    0,
+                    player1Heart00X() == HEART_OFF && prev(player1Heart00X()) == HEART_ON,
+                    player1Heart0X0() == HEART_OFF && prev(player1Heart0X0()) == HEART_ON,
+                    player1HeartX00() == HEART_OFF && prev(player1HeartX00()) == HEART_ON,
+                    player1HeartX00() == HEART_ON && framePlayerDeath(1),
+                    player1Heart0X0() == HEART_ON && framePlayerDeath(1),
+                    player1Heart00X() == HEART_ON && framePlayerDeath(1),
+                )
+            ) && unless(loadedMusic() == MUSIC_BONUS)
+    )
+// #endsection Leaderboards
