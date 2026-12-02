@@ -85,6 +85,7 @@
         HEART_OFF = 0xf8
     function player1Hearts() => 3 - (bit7(0x0208) + bit7(0x020c) + bit7(0x0210))
     function player2Hearts() => 3 - (bit7(0x021c) + bit7(0x0220) + bit7(0x0224))
+    function player2Input() => byte(0x0017)
 // #endsection Memory Addresses
 
 // #section Frames
@@ -108,10 +109,41 @@
 
     function framePlayerDeath(player) {
         if (player == 1) {
-            return prev(player1Lives()) > player1Lives() || loadedMusic() == MUSIC_GAME_OVER
+            return
+                prev(player1Lives()) > player1Lives() || 
+                player1InvincibilityFrames() == 0x40 || 
+                loadedMusic() == MUSIC_GAME_OVER
+
         } else if (player == 2) {
-            return prev(player2Lives()) > player2Lives() || loadedMusic() == MUSIC_GAME_OVER
+            return 
+                prev(player2Lives()) > player2Lives() || 
+                player2InvincibilityFrames() == 0x40 || 
+                loadedMusic() == MUSIC_GAME_OVER
         }
+    }
+
+    function frameMusicChangedTo(music) {
+        return prev(loadedMusic()) != music && loadedMusic() == music
+    }
+
+    function frameStageStarted(zoneId) {
+        zoneMusic = ZONE_MUSIC[zoneId]
+
+        zoneSections = ZONE_SECTION[zoneId]
+        zoneFirstSection = zoneSections[0]
+
+        return 
+            stageSection() == zoneFirstSection
+            && soundQueue(soundQueueIndex()) == zoneMusic
+    }
+
+    function frameStageEnded(zoneId) {
+        zoneSections = ZONE_SECTION[zoneId]
+        zoneLastSection = array_pop(zoneSections)
+
+        return 
+            stageSection() == zoneLastSection
+            && frameStageCompleted()
     }
 // #endsection Frames
 
@@ -122,50 +154,33 @@
 
         return
             stageId() == zone
-            && stageSection() == lastZoneSection
-            && frameStageCompleted()
+            && frameStageEnded(zone)
     }
 
-    function triggerZoneDamageless(zone) {
-        zoneMusic = ZONE_MUSIC[zone]
-
-        zoneSections = ZONE_SECTION[zone]
-        zoneFirstSection = zoneSections[0]
-        zoneLastSection = array_pop(zoneSections)
-
+    function triggerZoneDamageless(zoneId) {
         primingCondition =
-            stageSection() == zoneFirstSection
-            && soundQueue(soundQueueIndex()) == zoneMusic
+            frameStageStarted(zoneId)
 
         targetCondition =
-            stageSection() == zoneLastSection
-            && frameStageCompleted()
+            frameStageEnded(zoneId)
 
         cancelConditions = 
-            never(stageId() != zone)
+            never(stageId() != zoneId)
             && never(framePlayerDamaged(1))
             && never(framePlayerDamaged(2))
 
         return once(primingCondition) && cancelConditions && trigger_when(targetCondition)
     }
 
-    function triggerZoneDeathless(zone) {
-        zoneMusic = ZONE_MUSIC[zone]
-
-        zoneSections = ZONE_SECTION[zone]
-        zoneFirstSection = zoneSections[0]
-        zoneLastSection = array_pop(zoneSections)
-
+    function triggerZoneDeathless(zoneId) {
         primingCondition =
-            stageSection() == zoneFirstSection
-            && soundQueue(soundQueueIndex()) == zoneMusic
+            frameStageStarted(zoneId)
 
         targetCondition =
-            stageSection() == zoneLastSection
-            && frameStageCompleted()
+            frameStageEnded(zoneId)
 
         cancelConditions = 
-            never(stageId() != zone)
+            never(stageId() != zoneId)
             && never(framePlayerDeath(1))
             && never(framePlayerDeath(2))
 
@@ -173,15 +188,8 @@
     }
 
     function triggerFlowers(zone, count) {
-        zoneMusic = ZONE_MUSIC[zone]
-
-        zoneSections = ZONE_SECTION[zone]
-        zoneFirstSection = zoneSections[0]
-        zoneLastSection = array_pop(zoneSections)
-
         primingCondition =
-            stageSection() == zoneFirstSection
-            && soundQueue(soundQueueIndex()) == zoneMusic
+            frameStageStarted(zone)
 
         targetCondition =
             tally(count,
@@ -227,23 +235,16 @@
     }
 
     function triggerChipAndDoll(zone) {
-        zoneMusic = ZONE_MUSIC[zone]
-
-        zoneSections = ZONE_SECTION[zone]
-        zoneFirstSection = zoneSections[0]
-        zoneLastSection = array_pop(zoneSections)
-
         primingCondition =
-            stageSection() == zoneFirstSection
-            && soundQueue(soundQueueIndex()) == zoneMusic
+            frameStageStarted(zone)
 
         targetCondition =
-            stageSection() == zoneLastSection
-            && frameStageCompleted()
+            frameStageEnded(zone)
 
         cancelConditions = 
             never(stageId() != zone)
             && never(twoPlayerGame() == FALSE)
+            && never(player2Input() != FALSE)
             && never(framePlayerDeath(1))
             && never(framePlayerDamaged(2))
 
@@ -419,7 +420,7 @@
     // Leaderboard : High Score
     leaderboard(
         id = 32020,
-        title = "Zipper Challenge Any%",
+        title = "Zipper's Challenge Any%",
         description = "Beat the game losing as few hearts as possible",
         format = "VALUE",
         lower_is_better = true,
@@ -427,10 +428,10 @@
             stageId() == ZONE_0 &&
             demoPlay() == FALSE &&
             twoPlayerGame() == FALSE &&
-            prior(loadedMusic()) == MUSIC_ATTRACT_MODE && loadedMusic() == ZONE_MUSIC[ZONE_0]
+            prev(loadedMusic()) == MUSIC_ATTRACT_MODE && loadedMusic() == ZONE_MUSIC[ZONE_0]
             ,
         cancel = 
-            prev(loadedMusic()) == MUSIC_ATTRACT_MODE
+            loadedMusic() == MUSIC_ATTRACT_MODE
         ,
         submit =
             stageId() == ZONE_J &&
@@ -446,7 +447,7 @@
                     player1HeartX00() == HEART_OFF && prev(player1HeartX00()) == HEART_ON,
                     player1HeartX00() == HEART_ON && framePlayerDeath(1),
                     player1Heart0X0() == HEART_ON && framePlayerDeath(1),
-                    player1Heart00X() == HEART_ON && framePlayerDeath(1),
+                    player1Heart00X() == HEART_ON && framePlayerDeath(1)
                 )
             ) && unless(loadedMusic() == MUSIC_BONUS)
     )
