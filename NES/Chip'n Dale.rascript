@@ -237,7 +237,8 @@
 
     function triggerChipAndDoll(zone) {
         primingCondition =
-            frameStageStarted(zone)
+            player2HeartX00() == HEART_ON
+            && frameStageStarted(zone)
 
         targetCondition =
             frameStageEnded(zone)
