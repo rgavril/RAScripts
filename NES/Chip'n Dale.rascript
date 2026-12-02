@@ -141,8 +141,9 @@
         zoneSections = ZONE_SECTION[zoneId]
         zoneLastSection = array_pop(zoneSections)
 
-        return 
-            stageSection() == zoneLastSection
+        return
+            stageId() == zoneId
+            && stageSection() == zoneLastSection
             && frameStageCompleted()
     }
 // #endsection Frames
@@ -417,7 +418,7 @@
 // #endsection Rich Presence
 
 // #section Leaderboards
-    // Leaderboard : High Score
+    // Leaderboard : Zipper's Challenge Any%
     leaderboard(
         id = 32020,
         title = "Zipper's Challenge Any%",
@@ -434,9 +435,51 @@
             loadedMusic() == MUSIC_ATTRACT_MODE
         ,
         submit =
-            stageId() == ZONE_J &&
-            stageSection() == 0x16 &&
-            frameStageCompleted()
+            frameStageEnded(ZONE_J)
+        ,
+        value = 
+            measured(
+                tally(
+                    0,
+                    player1Heart00X() == HEART_OFF && prev(player1Heart00X()) == HEART_ON,
+                    player1Heart0X0() == HEART_OFF && prev(player1Heart0X0()) == HEART_ON,
+                    player1HeartX00() == HEART_OFF && prev(player1HeartX00()) == HEART_ON,
+                    player1HeartX00() == HEART_ON && framePlayerDeath(1),
+                    player1Heart0X0() == HEART_ON && framePlayerDeath(1),
+                    player1Heart00X() == HEART_ON && framePlayerDeath(1)
+                )
+            ) && unless(loadedMusic() == MUSIC_BONUS)
+    )
+
+    // Leaderboard : Zipper's Challenge 100%
+    leaderboard(
+        id = 32021,
+        title = "Zipper's Challenge 100%",
+        description = "Beat every stage losing as few hearts as possible",
+        format = "VALUE",
+        lower_is_better = true,
+        start = 
+            stageId() == ZONE_0 &&
+            demoPlay() == FALSE &&
+            twoPlayerGame() == FALSE &&
+            prev(loadedMusic()) == MUSIC_ATTRACT_MODE && loadedMusic() == ZONE_MUSIC[ZONE_0]
+            ,
+        cancel = 
+            loadedMusic() == MUSIC_ATTRACT_MODE
+        ,
+        submit =
+            once(frameStageEnded(ZONE_0)) &&
+            once(frameStageEnded(ZONE_A)) &&
+            once(frameStageEnded(ZONE_B)) &&
+            once(frameStageEnded(ZONE_C)) &&
+            once(frameStageEnded(ZONE_D)) &&
+            once(frameStageEnded(ZONE_E)) &&
+            once(frameStageEnded(ZONE_F)) &&
+            once(frameStageEnded(ZONE_G)) &&
+            once(frameStageEnded(ZONE_H)) &&
+            once(frameStageEnded(ZONE_I)) &&
+            once(frameStageEnded(ZONE_J)) &&
+            never(loadedMusic() == MUSIC_ATTRACT_MODE)
         ,
         value = 
             measured(
