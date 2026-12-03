@@ -25,6 +25,11 @@
     function bullet1State() => bit7(0x02e0)
     function bullet2State() => bit7(0x02e8)
     function lives() => byte(0x0487)
+    function lifeLostFlag() => byte(0x007b)
+        LIFE_LOST_INACTIVE = 0x00
+        LIFE_LOST_DAMAGE = 0x01
+        LIFE_LOST_CAPTURE = 0x02
+
 // #endregion Memory Addresses
 
 // #region Triggers
@@ -244,3 +249,26 @@
         "In Main Menu"
     )
 // #endregion Rich Presence
+
+// #region Leaderboards
+    leaderboard(
+        id = 310,
+        title = "Hi-Score",
+        description = "Get the highest score possible.",
+        format = "SCORE",
+        start = 
+            mainMenuHidden() == TRUE 
+            && userPlaying() == TRUE
+            && prev(activePlayer()) == activePlayer()
+            && lives() == 0
+            && prev(lifeLostFlag()) == LIFE_LOST_INACTIVE && lifeLostFlag() != LIFE_LOST_INACTIVE
+            ,
+        cancel = always_false(),
+        submit = always_true(),
+        value = 
+            max_of(
+                measured(scorePlayer1(), activePlayer() == 1),
+                measured(scorePlayer2(), activePlayer() == 2)
+            )
+    )
+// #endregion Leaderboards
