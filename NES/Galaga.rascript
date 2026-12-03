@@ -24,6 +24,7 @@
     function totalShots() => byte(0x04a5)*100 + byte(0x04a6)*10 + byte(0x04a7)
     function bullet1State() => bit7(0x02e0)
     function bullet2State() => bit7(0x02e8)
+    function lives() => byte(0x0487)
 // #endregion Memory Addresses
 
 // #region Triggers
@@ -220,8 +221,26 @@
     )
 // #endregion Achievements
 
-rich_presence_display(
-    "Hits: {0} Shots: {1}",
-    rich_presence_value("Hits", totalHits()),
-    rich_presence_value("Shots", totalShots())
-)
+// #region Rich Presence
+    rich_presence_conditional_display(
+        mainMenuHidden() == TRUE && userPlaying() == TRUE && activePlayer() == 1,
+        "Player 1 · Stage {0} · {1} Lives · Score {2}",
+        rich_presence_value("Stage", stage()),
+        rich_presence_value("Lives", lives()),
+        rich_presence_macro("Score", scorePlayer1())
+    //    rich_presence_lookup("Weapon", capturedShipState(), {CAPTURED_SHIP_DOUBLE: "Double"}, "Single")
+    )
+
+    rich_presence_conditional_display(
+        mainMenuHidden() == TRUE && userPlaying() == TRUE && activePlayer() == 2,
+        "Player 2 · Stage {0} · {1} Lives · Score {2}",
+        rich_presence_value("Stage", stage()),
+        rich_presence_value("Lives", lives()),
+        rich_presence_macro("Score", scorePlayer2())
+    //  rich_presence_lookup("Weapon", capturedShipState(), {CAPTURED_SHIP_DOUBLE: "Double"}, "Single")
+    )
+
+    rich_presence_display(
+        "In Main Menu"
+    )
+// #endregion Rich Presence
