@@ -18,6 +18,12 @@
         CAPTURER_SHIP_ON_GALAGA = 0x04
         CAPTURED_SHIP_RECOVERED = 0x05
         CAPTURED_SHIP_FLY_DOWN = 0x06
+    function scorePlayer1() => byte(0x00e5)*10 + byte(0x00e4)*100 + byte(0x00e3)*1000 + byte(0x00e2)*10000 + byte(0x00e1)*100000 + byte(0x00e0)*1000000
+    function scorePlayer2() => byte(0x00ed)*10 + byte(0x00ec)*100 + byte(0x00eb)*1000 + byte(0x00ea)*10000 + byte(0x00e9)*100000 + byte(0x00e8)*1000000
+    function totalHits() => byte(0x04ad)*100 + byte(0x04ae)*10 + byte(0x04af)
+    function totalShots() => byte(0x04a5)*100 + byte(0x04a6)*10 + byte(0x04a7)
+    function bullet1State() => bit7(0x02e0)
+    function bullet2State() => bit7(0x02e8)
 // #endregion Memory Addresses
 
 // #region Triggers
@@ -53,8 +59,27 @@
             prev(activePlayer()) == activePlayer() &&
             prev(capturedShipState()) == CAPTURED_SHIP_FLY_DOWN && capturedShipState() == CAPTURED_SHIP_DOUBLE
     }
-// #endregion Triggers
 
+    function triggerScore(score) {
+        return
+            mainMenuHidden() == TRUE &&
+            userPlaying() == TRUE &&
+            prev(activePlayer()) == activePlayer() && 
+            (
+                (activePlayer() == 1 &&prev(scorePlayer1()) < score && scorePlayer1() >= score) ||
+                (activePlayer() == 2 && prev(scorePlayer2()) < score && scorePlayer2() >= score)
+            )
+    }
+
+    function triggerNoMiss() {
+        return
+            mainMenuHidden() == TRUE &&
+            userPlaying() == TRUE &&
+            prev(activePlayer()) == activePlayer() &&
+            (totalHits() + 2) == (totalShots() + bullet1State() + bullet2State()) &&
+            prev(stage()) == 1 && trigger_when(stage() == 2)
+    }
+// #endregion Triggers
 
 // #region Achievements
     // #region Progressions 
@@ -162,13 +187,13 @@
         )
     // #endregion Perfect Bonus
 
-        achievement(
-            id = 10067,
-            title = "Small Tiny Miniscule Mishap",
-            description = "Get one of your ships captured by the enemy.",
-            points = 1,
-            trigger = triggerShipTaken()
-        )
+    achievement(
+        id = 10067,
+        title = "Small Tiny Miniscule Mishap",
+        description = "Get one of your ships captured by the enemy.",
+        points = 1,
+        trigger = triggerShipTaken()
+    )
 
     achievement(
         id = 10068,
@@ -177,4 +202,26 @@
         points = 4,
         trigger = triggerShipRecover()
     )
+
+    achievement(
+        id = 10069,
+        title = "Default Score Clear",
+        description = "Get a hi-score higher than the default hi-score.",
+        points = 5,
+        trigger = triggerScore(30000)
+    )
+
+    achievement(
+        id = 10070,
+        title = "Space's Scariest Sharpshooter",
+        description = "Get to the second level without missing any shots.",
+        points = 25,
+        trigger = triggerNoMiss()
+    )
 // #endregion Achievements
+
+rich_presence_display(
+    "Hits: {0} Shots: {1}",
+    rich_presence_value("Hits", totalHits()),
+    rich_presence_value("Shots", totalShots())
+)
