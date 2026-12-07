@@ -11,10 +11,13 @@
     function level() => byte(0x0068) + 1
     function lives() => byte(0x0067)
     function score() => byte(0x0070)*10 + byte(0x0071)*100 + byte(0x0072)*1000 + byte(0x0073)*10000 + byte(0x0074)*100000
+    function remainingPellets() => byte(0x006a)
 
     function fruitSprite() => byte(0x0037)
         FRUIT_CHERRY = 0x24
         FRUIT_CHERRY_POINTS = 0x2c
+    function powerPelletTimeout() => byte(0x0089)
+        POWER_PELLET_TIMEOUT_INACTIVE = 0xff
     function powerPelletBonus() => byte(0x00d9)
         POWER_PELLET_BONUS_0 = 0x00
         POWER_PELLET_BONUS_200 = 0x01
@@ -64,6 +67,21 @@
             attractMode() == ATTRACT_MODE_OFF &&
             prev(powerPelletBonus()) != POWER_PELLET_BONUS_800 &&
             powerPelletBonus() == POWER_PELLET_BONUS_1600
+    }
+
+    function triggerNoPowerPellets() {
+        startConditions =
+            once(remainingPellets() == 192)
+
+        cancelConditions =
+            never(attractMode() == ATTRACT_MODE_ON) &&
+            never(powerPelletTimeout() != POWER_PELLET_TIMEOUT_INACTIVE)
+
+        targetConditions =
+            prev(remainingPellets()) == 5 &&
+            remainingPellets() == 4
+
+        return startConditions && cancelConditions && targetConditions
     }
 // #endregion Triggers
 
@@ -165,6 +183,14 @@
         description = "Eat a Power Pellet, then eat every ghost before it runs out",
         points = 10,
         trigger = triggerMaxGhostBonus()
+    )
+
+    achievement(
+        id = 6724,
+        title = "Refuse, Resist",
+        description = "Eat every pellet in a maze except for the Power Pellets",
+        points = 5,
+        trigger = triggerNoPowerPellets()
     )
 // #endregion Achievements
 
