@@ -194,6 +194,26 @@
     )
 // #endregion Achievements
 
+// #region Leaderboards
+    // Leaderboard : High Score
+    leaderboard(
+        id = 2042,
+        title = "Hi-Score",
+        description = "Score the highest score!",
+        format = "SCORE",
+        start =
+            attractMode() == ATTRACT_MODE_OFF &&
+            prev(lives()) == 1 && lives() == 0
+            ,
+        cancel =
+            always_false(),
+        submit = 
+           always_true(),
+        value =
+            score()
+    )
+// #endregion Leaderboards
+
 // #region RichPresence
     rich_presence_conditional_display(
         attractMode() == ATTRACT_MODE_OFF,
