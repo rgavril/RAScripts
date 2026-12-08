@@ -5,9 +5,10 @@
     function gameState() => byte(0x0051)
         GAME_STATE_MAIN_MENU = 0x00
         GAME_STATE_GAME_OVER = 0x04
-    function gameMode() => bit0(0x0054)
-        GAME_MODE_A = 0
-        GAME_MODE_B = 1
+        GAME_STATE_FLOOR_CLEAR = 0x03
+    function gameMode() => byte(0x0053)
+        GAME_MODE_A = 0x00
+        GAME_MODE_B = 0x01
     function activePlayer() => byte(0x0055)
         ACTIVE_PLAYER_1 = 0x00
         ACTIVE_PLAYER_2 = 0x01
@@ -20,8 +21,68 @@
     function loop() => byte(0x0056)+1
     function floor() => byte(0x0058)+1
     function score() => byte(0x0536) + byte(0x0535)*10 + byte(0x0534)*100 + byte(0x0533)*1000 + byte(0x0532)*10000 + byte(0x0531)*100000
-
 // #endregion Memory Locations
+
+// #region Frames
+    function frameFloorClear() {
+        return
+            prev(gameState()) != GAME_STATE_FLOOR_CLEAR &&
+            gameState() == GAME_STATE_FLOOR_CLEAR
+    }
+// #endregion Frames
+
+// #region Triggers
+    function triggerClearFloor(floor, gameMode) {
+        return
+            demoMode() == DEMO_MODE_OFF &&
+            gameMode() == gameMode &&
+            floor() == floor &&
+            frameFloorClear()
+    }
+// #endregion Triggers
+
+// #region Achievements
+    achievement(
+        id = 3953,
+        title = "Stick Fighter - Beginner",
+        description = "Beat the 1st Floor on Game A",
+        points = 10,
+        trigger = triggerClearFloor(1, GAME_MODE_A)
+    )
+
+    achievement(
+        id = 3954,
+        title = "Boomerang Fighter - Beginner",
+        description = "Beat the 2nd Floor on Game A",
+        points = 10,
+        trigger = triggerClearFloor(2, GAME_MODE_A)
+    )
+
+    achievement(
+        id = 3955,
+        title = "Giant - Beginner",
+        description = "Beat the 3rd Floor on Game A",
+        points = 10,
+        trigger = triggerClearFloor(3, GAME_MODE_A)
+    )
+
+    achievement(
+        id = 3956,
+        title = "Black Magician - Beginner",
+        description = "Beat the 4th Floor on Game A",
+        points = 10,
+        trigger = triggerClearFloor(4, GAME_MODE_A)
+    )
+
+    achievement(
+        id = 3957,
+        title = "Mr. X - Beginner",
+        description = "Beat the 5th Floor on Game A",
+        points = 25,
+        trigger = triggerClearFloor(5, GAME_MODE_A),
+        type = "win_condition"
+    )
+// #endregion Achievements
 
 // #region Rich Presence
     rich_presence_conditional_display(
