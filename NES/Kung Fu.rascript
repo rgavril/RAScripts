@@ -283,6 +283,75 @@
         
 // #endregion Achievements
 
+// #region Leaderboards
+    leaderboard(
+        id = 193,
+        title = "High Score - Game A",
+        description = "Get the highest score on Game A",
+        format = "SCORE",
+        start =
+            gameMode() == GAME_MODE_A &&
+            prev(gameState()    ) != GAME_STATE_GAME_OVER &&
+            gameState() == GAME_STATE_GAME_OVER,
+        cancel =
+            always_false(),
+        submit = 
+           always_true(),
+        value =
+            score()
+    )
+
+    leaderboard(
+        id = 194,
+        title = "High Score - Game B",
+        description = "Get the highest score on Game B",
+        format = "SCORE",
+        start =
+            gameMode() == GAME_MODE_B &&
+            prev(gameState()) != GAME_STATE_GAME_OVER &&
+            gameState() == GAME_STATE_GAME_OVER,
+        cancel =
+            always_false(),
+        submit =
+           always_true(),
+        value =
+            score()
+    )
+
+    leaderboard(
+        id = 240,
+        title = "Dragon Counter - Game A",
+        description = "Get the highest dragon count on Game A",
+        format = "VALUE",
+        start =
+            gameMode() == GAME_MODE_A &&
+            prev(gameState()) != GAME_STATE_GAME_OVER &&
+            gameState() == GAME_STATE_GAME_OVER,
+        cancel =
+            always_false(),
+        submit = 
+           always_true(),
+        value =
+            loop()-1
+    )
+    leaderboard(
+        id = 241,
+        title = "Dragon Counter - Game B",
+        description = "Get the highest dragon count on Game B",
+        format = "VALUE",
+        start =
+            gameMode() == GAME_MODE_B &&
+            prev(gameState()) != GAME_STATE_GAME_OVER &&
+            gameState() == GAME_STATE_GAME_OVER,
+        cancel =
+            always_false(),
+        submit = 
+           always_true(),
+        value =
+            loop()-1
+    )
+// #endregion Leaderboards
+
 // #region Rich Presence
     rich_presence_conditional_display(
         gameState() == GAME_STATE_GAME_OVER && demoMode() == DEMO_MODE_OFF,
