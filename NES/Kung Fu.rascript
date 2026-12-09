@@ -366,7 +366,7 @@
         rich_presence_lookup("GameMode", gameMode(), {GAME_MODE_A: "A", GAME_MODE_B: "B"}),
         rich_presence_value("Lives", player1Lives()-1),
         rich_presence_value("Floor", floor()),
-        rich_presence_value("Loop", loop()),
+        rich_presence_value("Loop", loop()-1),
         rich_presence_macro("Score", score())
     )
 
@@ -376,7 +376,7 @@
         rich_presence_lookup("GameMode", gameMode(), {GAME_MODE_A: "A", GAME_MODE_B: "B"}),
         rich_presence_value("Lives", player2Lives()-1),
         rich_presence_value("Floor", floor()),
-        rich_presence_value("Loop", loop()),
+        rich_presence_value("Loop", loop()-1),
         rich_presence_macro("Score", score())
     )
 
