@@ -8,9 +8,14 @@
         TILESET_MAIN_MENU = 0x7a6a
         TILESET_PASSWORD_SCREEN = 0x7474
     function demoMode() => bit7(0x00b0)
+    
     function playerActive() => byte(0x0302)
         PLAYER_ACTIVE_TRUE = 0xff
         PLAYER_ACTIVE_FALSE = 0x00
+    function playerAction() => byte(0x0300)
+        PLAYER_ACTION_LEVEL_COMPLETED = 0x1e
+        PLAYER_ACTION_THROW_BOMB = 0x1b
+        PLAYER_ACTION_WALK_TO_EXIT = 0x1a
 
     function area() => byte(0x0031)
         AREA_1 = 0x00
@@ -21,7 +26,7 @@
         AREA_6 = 0x05
         AREA_7 = 0x06
         AREA_8 = 0x07
-        AREA_FINAL_FIGHT = 0x08
+        AREA_FINAL_BOSS = 0x08
         AREA_GAME_ENDING = 0x09
     function lives() => byte(0x06e8)
     function credits() => byte(0x0756)
@@ -116,6 +121,26 @@
             prev(score()) < score &&
             score() >= score
     }
+
+    function triggerClearArea(area) {
+        return
+            demoMode() == FALSE &&
+            playerActive() == PLAYER_ACTIVE_TRUE &&
+            area() == area &&
+            prev(playerAction()) != PLAYER_ACTION_LEVEL_COMPLETED &&
+            playerAction() == PLAYER_ACTION_LEVEL_COMPLETED
+    }
+
+    function triggerBossPrepared() {
+        return
+            demoMode() == FALSE &&
+            playerActive() == PLAYER_ACTIVE_TRUE &&
+            lives() >= 6 &&
+            normalBullets() >= 300 &&
+            superBullets() >= 300 &&
+            prev(area()) != AREA_8 &&
+            area() == AREA_FINAL_BOSS
+    }
 // #endregion Triggers
 
 // #region Achievements
@@ -153,6 +178,18 @@
     // Score Achievements
         achievement(id=15401, points= 5, title="10k", description="Get 10.000 points!", trigger=triggerScore(10000))
         achievement(id=15405, points=25, title="90k", description="Get 90.000 points!", trigger=triggerScore(90000))
+    // Progression Achievements
+        achievement(id=15358, points= 5, type = "progression", title="Stage 1!", description="Finish Stage 1!", trigger=triggerClearArea(AREA_1))
+        achievement(id=15359, points= 5, type = "progression", title="Stage 2!", description="Finish Stage 2!", trigger=triggerClearArea(AREA_2))
+        achievement(id=15360, points=10, type = "progression", title="Stage 3!", description="Finish Stage 3!", trigger=triggerClearArea(AREA_3))
+        achievement(id=15361, points=10, type = "progression", title="Stage 4!", description="Finish Stage 4!", trigger=triggerClearArea(AREA_4))
+        achievement(id=15362, points=10, type = "progression", title="Stage 5!", description="Finish Stage 5!", trigger=triggerClearArea(AREA_5))
+        achievement(id=15363, points=10, type = "progression", title="Stage 6!", description="Finish Stage 6!", trigger=triggerClearArea(AREA_6))
+        achievement(id=15364, points=25, type = "progression", title="Stage 7!", description="Finish Stage 7!", trigger=triggerClearArea(AREA_7))
+        achievement(id=15365, points=10, type = "progression", title="Confront Jones!", description="Reach last boss!", trigger=triggerClearArea(AREA_8))
+        achievement(id=15366, points=25, type = "win_condition", title="Mission Completed!", description="Kill Jones and beat the game!", trigger=triggerClearArea(AREA_FINAL_BOSS))
+    // Various Achievements
+        achievement(id=15392, points=25, title="Prepared for Jones!", description="Play Final Stage With 6 Lives, 300 Bullets and 300 Super Bullets!", trigger=triggerBossPrepared())
 // #endregion Achievements
 
 // #region Rich Presence
