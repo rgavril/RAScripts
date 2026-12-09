@@ -31,6 +31,8 @@
     function skeletonFound() => byte(0x06ea)
     function health() => byte(0x06f8)
     function maxHealth() => byte(0x06e4)
+    function normalBullets() => word(0x06e0)
+    function superBullets() => word(0x06e2)
     function score() => byte(0x0088)*10 + byte(0x0089)*100 + byte(0x008a)*1000 + byte(0x008b)*10000 + byte(0x008c)*100000
     function rescueTotal() => byte(0x0758)
 // #endregion Memory Locations
@@ -84,30 +86,54 @@
     function triggerRescueTotal(total) {
         return
             unless(demoMode() != FALSE) &&
-            unless(playerActive() != PLAYER_ACTIVE_TRUE)&&
+            unless(playerActive() != PLAYER_ACTIVE_TRUE) &&
             prev(rescueTotal()) + prev(bombsFound()) + prev(girlFound()) + prev(boyFound()) == total - 1 &&
             measured(
                 rescueTotal() + bombsFound() + girlFound() + boyFound() == total
             )
     }
+
+    function triggerNormalBullets(count) {
+        return
+            unless(demoMode() != FALSE) &&
+            unless(playerActive() != PLAYER_ACTIVE_TRUE) &&
+            prev(normalBullets()) < count &&
+            normalBullets() >= count
+    }
+
+    function triggerSuperBullets(count) {
+        return
+            unless(demoMode() != FALSE) &&
+            unless(playerActive() != PLAYER_ACTIVE_TRUE) &&
+            prev(superBullets()) < count &&
+            superBullets() >= count
+    }
+
+    function triggerScore(score) {
+        return
+            demoMode() == FALSE &&
+            lives() != 0 &&
+            prev(score()) < score &&
+            score() >= score
+    }
 // #endregion Triggers
 
 // #region Achievements
     // Bomb Achievements
-        achievement(id=15369, points=2, title="Stage 1 Bomb!", description="Get Bomb on Stage 1!", trigger=triggerFindBombArea(AREA_1))
-        achievement(id=15370, points=2, title="Stage 2 Bomb!", description="Get Bomb on Stage 2!", trigger=triggerFindBombArea(AREA_2))
-        achievement(id=15371, points=3, title="Stage 3 Bomb!", description="Get Bomb on Stage 3!", trigger=triggerFindBombArea(AREA_3))
-        achievement(id=15372, points=3, title="Stage 4 Bomb!", description="Get Bomb on Stage 4!", trigger=triggerFindBombArea(AREA_4))
-        achievement(id=15373, points=3, title="Stage 5 Bomb!", description="Get Bomb on Stage 5!", trigger=triggerFindBombArea(AREA_5))
-        achievement(id=15374, points=3, title="Stage 6 Bomb!", description="Get Bomb on Stage 6!", trigger=triggerFindBombArea(AREA_6))
-        achievement(id=15375, points=3, title="Stage 7 Bomb!", description="Get Bomb on Stage 7!", trigger=triggerFindBombArea(AREA_7))
+        achievement(id=15369, points= 2, title="Stage 1 Bomb!", description="Get Bomb on Stage 1!", trigger=triggerFindBombArea(AREA_1))
+        achievement(id=15370, points= 2, title="Stage 2 Bomb!", description="Get Bomb on Stage 2!", trigger=triggerFindBombArea(AREA_2))
+        achievement(id=15371, points= 3, title="Stage 3 Bomb!", description="Get Bomb on Stage 3!", trigger=triggerFindBombArea(AREA_3))
+        achievement(id=15372, points= 3, title="Stage 4 Bomb!", description="Get Bomb on Stage 4!", trigger=triggerFindBombArea(AREA_4))
+        achievement(id=15373, points= 3, title="Stage 5 Bomb!", description="Get Bomb on Stage 5!", trigger=triggerFindBombArea(AREA_5))
+        achievement(id=15374, points= 3, title="Stage 6 Bomb!", description="Get Bomb on Stage 6!", trigger=triggerFindBombArea(AREA_6))
+        achievement(id=15375, points= 3, title="Stage 7 Bomb!", description="Get Bomb on Stage 7!", trigger=triggerFindBombArea(AREA_7))
     // Health Extended Achievements
         achievement(id=15376, points= 5, title="Energy Up!", description="Expand your max energy!", trigger=triggerMaxHealth(3))
         achievement(id=15377, points=10, title="Filled Energy!", description="Expand your max energy to 4!", trigger=triggerMaxHealth(4))
     // Boy, Girl, Skeleton Achievements
-        achievement(id=15386, points=2, title="Help a Boy!", description="Save the Boy!", trigger=triggerFindBoy()) 
-        achievement(id=15387, points=2, title="Help a Girl!", description="Save the Girl!", trigger=triggerFindGirl())
-        achievement(id=15385, points=1, title="Too Late!", description="The hostage is dead!", trigger=triggerFindSkeleton())
+        achievement(id=15386, points= 2, title="Help a Boy!", description="Save the Boy!", trigger=triggerFindBoy()) 
+        achievement(id=15387, points= 2, title="Help a Girl!", description="Save the Girl!", trigger=triggerFindGirl())
+        achievement(id=15385, points= 1, title="Too Late!", description="The hostage is dead!", trigger=triggerFindSkeleton())
     // Rescue Achievements
         achievement(id=15378, points= 5, title="Rescue 4!", description="Rescue 4 hostages in total!", trigger=triggerRescueTotal(4))
         achievement(id=15379, points= 5, title="Rescue 7!", description="Rescue 7 hostages in total!", trigger=triggerRescueTotal(7))
@@ -117,6 +143,16 @@
         achievement(id=15384, points=25, title="Rescue 29!", description="Rescue 29 hostages in total!", trigger=triggerRescueTotal(29))
     // Lives Achievements
         achievement(id=15391, points=25, title="Filled Lives!", description="Obtain 6 Lives!", trigger=triggerLives(6))
+    // Bullet Achievements
+        achievement(id=15394, points= 3, title="200 Bullets!", description="Get 200 Normal Bullets!", trigger=triggerNormalBullets(200))
+        achievement(id=15395, points= 5, title="250 Bullets!", description="Get 250 Normal Bullets!", trigger=triggerNormalBullets(250))
+        achievement(id=15396, points=10, title="300 Bullets!", description="Get 300 Normal Bullets!", trigger=triggerNormalBullets(300))
+        achievement(id=15398, points= 3, title="200 Super Bullets!", description="Get 200 Super Bullets!", trigger=triggerSuperBullets(200))
+        achievement(id=15399, points= 5, title="250 Super Bullets!", description="Get 250 Super Bullets!", trigger=triggerSuperBullets(250))
+        achievement(id=15400, points=10, title="300 Super Bullets!", description="Get 300 Super Bullets!", trigger=triggerSuperBullets(300))
+    // Score Achievements
+        achievement(id=15401, points= 5, title="10k", description="Get 10.000 points!", trigger=triggerScore(10000))
+        achievement(id=15405, points=25, title="90k", description="Get 90.000 points!", trigger=triggerScore(90000))
 // #endregion Achievements
 
 // #region Rich Presence
