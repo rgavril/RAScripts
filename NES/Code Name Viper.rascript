@@ -387,35 +387,34 @@
         0x09: "Game Ending"
     }
 
-    rich_presence_conditional_display(
-        tilesetLoaded() == TILESET_MAIN_MENU || demoMode() == TRUE,
-        "In Attract Mode"
-    )
-
+    // Password Screen
     rich_presence_conditional_display(
         tilesetLoaded() == TILESET_PASSWORD_SCREEN,
         "In Password Screen"
     )
 
+    // Game Over Screen
     rich_presence_conditional_display(
-        tilesetLoaded() == 0x0e74,
+        tilesetLoaded() == TILESET_GAME_OVER,
         "{0} · Game Over · {1} Credits",
         rich_presence_lookup("Area", area(), areaNameLookup, "Unknown Area"),
         rich_presence_value("Credits", credits())
     )
 
     rich_presence_conditional_display(
-        area() == 0x09,
+        area() == AREA_GAME_ENDING,
         "Game Ending · Score {0}",
         rich_presence_macro("Score", score())   
     )
 
-    // Area 4: Castle Ruins · 3 Lives · 2 Credits · Score 123450
-    rich_presence_display(
+    rich_presence_conditional_display(
+        tilesetLoaded() != TILESET_MAIN_MENU && demoMode() != TRUE,
         "{0} · {1} Lives · {2} Credits · Score {3}",
         rich_presence_lookup("Area", area(), areaNameLookup, "Unknown Area"),
         rich_presence_value("Lives", lives()),
         rich_presence_value("Credits", credits()),
         rich_presence_macro("Score", score())
     )
+
+    rich_presence_display("In Attract Mode")
 // #endregion Rich Presence
