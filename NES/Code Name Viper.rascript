@@ -320,6 +320,57 @@
         value = 
             measured(always_true())
     )
+
+    // Precision Operative 
+    leaderboard(
+        id = 87651,
+        title = "Precision Operative [Normal]",
+        description = "Beat the game while firing as few bullets as possible on the Normal mode.",
+        format = "VALUE",
+        lower_is_better = true,
+        start = 
+            demoMode() == FALSE &&
+            area() == AREA_1 &&
+            difficulty() == DIFFICULTY_NORMAL &&
+            prev(tilesetLoaded()) == TILESET_MAIN_MENU && 
+            tilesetLoaded() == TILESET_FIRST_CUTSCENE,
+        cancel = 
+            demoMode() == TRUE || 
+            tilesetLoaded() == TILESET_MAIN_MENU,
+        submit = 
+            prev(area()) == AREA_FINAL_BOSS &&
+            area() == AREA_GAME_ENDING,
+        value = 
+            tally(0,
+                prev(normalBullets()) > normalBullets(),
+                prev(superBullets()) > superBullets()
+            )
+    )
+
+    leaderboard(
+        id = 87652,
+        title = "Precision Operative [Difficult]",
+        description = "Beat the game while firing as few bullets as possible on the Difficult mode.",
+        format = "VALUE",
+        lower_is_better = true,
+        start = 
+            demoMode() == FALSE &&
+            area() == AREA_1 &&
+            difficulty() == DIFFICULTY_HARD &&
+            prev(tilesetLoaded()) == TILESET_MAIN_MENU && 
+            tilesetLoaded() == TILESET_FIRST_CUTSCENE,
+        cancel = 
+            demoMode() == TRUE || 
+            tilesetLoaded() == TILESET_MAIN_MENU,
+        submit = 
+            prev(area()) == AREA_FINAL_BOSS &&
+            area() == AREA_GAME_ENDING,
+        value = 
+            tally(0,
+                prev(normalBullets()) > normalBullets(),
+                prev(superBullets()) > superBullets()
+            )
+    )
 // #endregion Leaderboards
 
 // #region Rich Presence
