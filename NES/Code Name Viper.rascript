@@ -7,12 +7,25 @@
     function tilesetLoaded() => word(0x00f4)
         TILESET_MAIN_MENU = 0x7a6a
         TILESET_PASSWORD_SCREEN = 0x7474
+        TILESET_GAME_OVER = 0x0e74
+        TILESET_FIRST_CUTSCENE = 0x7872
     function demoMode() => bit7(0x00b0)
-    
+    function soundTrigger() => byte(0x00b6)
+        SOUND_MUSIC_STAGE_1_AND_2 = 0x00
+    function stageScrollX() => word(0x0032)
+    function stageScrollY() => word(0x0034) 
+    function difficulty() => byte(0x06de)
+        DIFFICULTY_EASY = 0x00
+        DIFFICULTY_NORMAL = 0x01
+        DIFFICULTY_HARD = 0x02
+    function password() => byte(0x00b4)
+    function stageClearSequence() => byte(0x007e)
+
     function playerActive() => byte(0x0302)
         PLAYER_ACTIVE_TRUE = 0xff
         PLAYER_ACTIVE_FALSE = 0x00
     function playerAction() => byte(0x0300)
+        PLAYER_ACTION_FIRST_CUTSCENE = 0x15
         PLAYER_ACTION_LEVEL_COMPLETED = 0x1e
         PLAYER_ACTION_THROW_BOMB = 0x1b
         PLAYER_ACTION_WALK_TO_EXIT = 0x1a
@@ -30,6 +43,7 @@
         AREA_GAME_ENDING = 0x09
     function lives() => byte(0x06e8)
     function credits() => byte(0x0756)
+    function timeRemaining() => byte(0x06e6)
     function bombsFound() => byte(0x06ee)
     function boyFound() => byte(0x06ec)
     function girlFound() => byte(0x06f0)
@@ -38,7 +52,7 @@
     function maxHealth() => byte(0x06e4)
     function normalBullets() => word(0x06e0)
     function superBullets() => word(0x06e2)
-    function score() => byte(0x0088)*10 + byte(0x0089)*100 + byte(0x008a)*1000 + byte(0x008b)*10000 + byte(0x008c)*100000
+    function score() => byte(0x0088)*10 + byte(0x0089)*100 + byte(0x008a)*1000 + byte(0x008b)*10000 + byte(0x008c)*100000 + byte(0x008d)*1000000
     function rescueTotal() => byte(0x0758)
 // #endregion Memory Locations
 
@@ -141,6 +155,37 @@
             prev(area()) != AREA_8 &&
             area() == AREA_FINAL_BOSS
     }
+
+    function triggerRescueTotalEnd(tagetRescue) {
+        return
+            demoMode() == FALSE &&
+            playerActive() == PLAYER_ACTIVE_TRUE &&
+            rescueTotal() >= tagetRescue &&
+            area() == AREA_FINAL_BOSS &&
+            prev(playerAction()) != PLAYER_ACTION_LEVEL_COMPLETED &&
+            playerAction() == PLAYER_ACTION_LEVEL_COMPLETED
+    }
+
+    function triggerNoDeathRun() {
+        return
+            once(
+                demoMode() == FALSE &&
+                lives() != 0 &&
+                area() == AREA_1 &&
+                timeRemaining() == 200 &&
+                stageScrollX() == 0x0400 && 
+                stageScrollY() == 0x09c0 &&
+                prev(soundTrigger()) != SOUND_MUSIC_STAGE_1_AND_2 && soundTrigger() == SOUND_MUSIC_STAGE_1_AND_2
+            ) &&
+            never(
+                lives() < prev(lives())
+            ) &&
+            trigger_when(
+                area() == AREA_FINAL_BOSS &&
+                prev(playerAction()) != PLAYER_ACTION_LEVEL_COMPLETED &&
+                playerAction() == PLAYER_ACTION_LEVEL_COMPLETED
+            )
+    }
 // #endregion Triggers
 
 // #region Achievements
@@ -190,7 +235,92 @@
         achievement(id=15366, points=25, type = "win_condition", title="Mission Completed!", description="Kill Jones and beat the game!", trigger=triggerClearArea(AREA_FINAL_BOSS))
     // Various Achievements
         achievement(id=15392, points=25, title="Prepared for Jones!", description="Play Final Stage With 6 Lives, 300 Bullets and 300 Super Bullets!", trigger=triggerBossPrepared())
+        achievement(id=15367, points=50, title="Hero End!", description="Finish the game with 29 or More Rescues!", trigger=triggerRescueTotalEnd(29))
+        achievement(id=15368, points=50, title="End of Narcotrafficking!", description="Finish the game without dying!", trigger=triggerNoDeathRun())
 // #endregion Achievements
+
+// #region Leaderboards
+    // Score Attack
+        leaderboard(
+            id = 87677,
+            title = "Score Attack [Normal]",
+            description = "Earn the highest score possible by the end of the game on Normal mode.",
+            format = "SCORE",
+            start = 
+                demoMode() == FALSE &&
+                playerActive() == PLAYER_ACTIVE_TRUE &&
+                difficulty() == DIFFICULTY_NORMAL &&
+                lives() != 0 &&
+                prev(area()) == AREA_FINAL_BOSS &&
+                area() == AREA_GAME_ENDING,
+            cancel = always_false(),
+            submit = always_true(),
+            value = score() + timeRemaining()*10
+        )
+
+        leaderboard(
+            id = 87653,
+            title = "Score Attack [Difficult]",
+            description = "Earn the highest score possible by the end of the game on Difficult mode.",
+            format = "SCORE",
+            start = 
+                demoMode() == FALSE &&
+                playerActive() == PLAYER_ACTIVE_TRUE &&
+                difficulty() == DIFFICULTY_HARD &&
+                lives() != 0 &&
+                prev(area()) == AREA_FINAL_BOSS &&
+                area() == AREA_GAME_ENDING,
+            cancel = always_false(),
+            submit = always_true(),
+            value = score() + timeRemaining()*10
+        )
+    
+    // Time Attack
+    leaderboard(
+        id = 87678,
+        title = "Time Attack [Normal]",
+        description = "Finish the game in the fastest time possible on the Normal mode.",
+        format = "FRAMES",
+        lower_is_better = true,
+        start = 
+            demoMode() == FALSE &&
+            area() == AREA_1 &&
+            difficulty() == DIFFICULTY_NORMAL &&
+            prev(tilesetLoaded()) == TILESET_MAIN_MENU && 
+            tilesetLoaded() == TILESET_FIRST_CUTSCENE,
+        cancel = 
+            demoMode() == TRUE || 
+            tilesetLoaded() == TILESET_MAIN_MENU,
+        submit = 
+            prev(area()) == AREA_FINAL_BOSS &&
+            area() == AREA_GAME_ENDING,
+        value = 
+            measured(always_true()) &&
+            unless(stageClearSequence() == 0xff)
+    )
+
+    leaderboard(
+        id = 87679,
+        title = "Time Attack [Difficult]",
+        description = "Finish the game in the fastest time possible on the Difficult mode.",
+        format = "FRAMES",
+        lower_is_better = true,
+        start = 
+            demoMode() == FALSE &&
+            area() == AREA_1 &&
+            difficulty() == DIFFICULTY_HARD &&
+            prev(tilesetLoaded()) == TILESET_MAIN_MENU && 
+            tilesetLoaded() == TILESET_FIRST_CUTSCENE,
+        cancel = 
+            demoMode() == TRUE || 
+            tilesetLoaded() == TILESET_MAIN_MENU,
+        submit = 
+            prev(area()) == AREA_FINAL_BOSS &&
+            area() == AREA_GAME_ENDING,
+        value = 
+            measured(always_true())
+    )
+// #endregion Leaderboards
 
 // #region Rich Presence
     areaNameLookup = {
