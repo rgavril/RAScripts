@@ -192,37 +192,37 @@
     // Bomb Achievements
         achievement(id=15369, trigger=triggerFindBombArea(AREA_1),
             title="Jungle Ordnance", 
-            description="Obtain the Bomb in Area 1!",
+            description="Obtain the Bomb in Area 1",
             points=2
         )
         achievement(id=15370, trigger=triggerFindBombArea(AREA_2),
             title="Warehouse Cache", 
-            description="Obtain the Bomb in Area 2!",
+            description="Obtain the Bomb in Area 2",
             points=2
         )
         achievement(id=15371, trigger=triggerFindBombArea(AREA_3),
             title="Ruins Contraband", 
-            description="Obtain the Bomb in Area 3!",
+            description="Obtain the Bomb in Area 3",
             points=3
         )
         achievement(id=15372, trigger=triggerFindBombArea(AREA_4),
             title="Totem Armory", 
-            description="Obtain the Bomb in Area 4!",
+            description="Obtain the Bomb in Area 4",
             points=3
         )
         achievement(id=15373, trigger=triggerFindBombArea(AREA_5),
             title="Subterranean Stash", 
-            description="Obtain the Bomb in Area 5!",
+            description="Obtain the Bomb in Area 5",
             points=3
         )
         achievement(id=15374, trigger=triggerFindBombArea(AREA_6),
             title="Lab Payload", 
-            description="Obtain the Bomb in Area 6!",
+            description="Obtain the Bomb in Area 6",
             points=3
         )
         achievement(id=15375, trigger=triggerFindBombArea(AREA_7),
             title="Factory Charge", 
-            description="Obtain the Bomb in Area 7!",
+            description="Obtain the Bomb in Area 7",
             points=3
         )
     // Health Extended Achievements
