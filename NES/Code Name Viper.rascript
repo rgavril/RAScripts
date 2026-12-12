@@ -190,53 +190,89 @@
 
 // #region Achievements
     // Bomb Achievements
-        achievement(id=15369, points= 2, title="Stage 1 Bomb!", description="Get Bomb on Stage 1!", trigger=triggerFindBombArea(AREA_1))
-        achievement(id=15370, points= 2, title="Stage 2 Bomb!", description="Get Bomb on Stage 2!", trigger=triggerFindBombArea(AREA_2))
-        achievement(id=15371, points= 3, title="Stage 3 Bomb!", description="Get Bomb on Stage 3!", trigger=triggerFindBombArea(AREA_3))
-        achievement(id=15372, points= 3, title="Stage 4 Bomb!", description="Get Bomb on Stage 4!", trigger=triggerFindBombArea(AREA_4))
-        achievement(id=15373, points= 3, title="Stage 5 Bomb!", description="Get Bomb on Stage 5!", trigger=triggerFindBombArea(AREA_5))
-        achievement(id=15374, points= 3, title="Stage 6 Bomb!", description="Get Bomb on Stage 6!", trigger=triggerFindBombArea(AREA_6))
-        achievement(id=15375, points= 3, title="Stage 7 Bomb!", description="Get Bomb on Stage 7!", trigger=triggerFindBombArea(AREA_7))
+        achievement(id=15369, trigger=triggerFindBombArea(AREA_1),
+            title="Jungle Ordnance", 
+            description="Obtain the Bomb in Area 1!",
+            points=2
+        )
+        achievement(id=15370, trigger=triggerFindBombArea(AREA_2),
+            title="Warehouse Cache", 
+            description="Obtain the Bomb in Area 2!",
+            points=2
+        )
+        achievement(id=15371, trigger=triggerFindBombArea(AREA_3),
+            title="Ruins Contraband", 
+            description="Obtain the Bomb in Area 3!",
+            points=3
+        )
+        achievement(id=15372, trigger=triggerFindBombArea(AREA_4),
+            title="Totem Armory", 
+            description="Obtain the Bomb in Area 4!",
+            points=3
+        )
+        achievement(id=15373, trigger=triggerFindBombArea(AREA_5),
+            title="Subterranean Stash", 
+            description="Obtain the Bomb in Area 5!",
+            points=3
+        )
+        achievement(id=15374, trigger=triggerFindBombArea(AREA_6),
+            title="Lab Payload", 
+            description="Obtain the Bomb in Area 6!",
+            points=3
+        )
+        achievement(id=15375, trigger=triggerFindBombArea(AREA_7),
+            title="Factory Charge", 
+            description="Obtain the Bomb in Area 7!",
+            points=3
+        )
     // Health Extended Achievements
-        achievement(id=15376, points= 5, title="Energy Up!", description="Expand your max energy!", trigger=triggerMaxHealth(3))
-        achievement(id=15377, points=10, title="Filled Energy!", description="Expand your max energy to 4!", trigger=triggerMaxHealth(4))
+        achievement(id=15376, trigger=triggerMaxHealth(3),
+            title="Field Hardened", 
+            description="Expand your max energy once",
+            points=5
+        )
+        achievement(id=15377, trigger=triggerMaxHealth(4),
+            title="Peak Conditioning", 
+            description="Expand your max energy to 4 points",
+            points=10
+        )
     // Boy, Girl, Skeleton Achievements
-        achievement(id=15386, points= 2, title="Help a Boy!", description="Save the Boy!", trigger=triggerFindBoy()) 
-        achievement(id=15387, points= 2, title="Help a Girl!", description="Save the Girl!", trigger=triggerFindGirl())
-        achievement(id=15385, points= 1, title="Too Late!", description="The hostage is dead!", trigger=triggerFindSkeleton())
+        achievement(id=15386, points= 2, title="Child Protection", description="Open a door that has a boy behind it", trigger=triggerFindBoy()) 
+        achievement(id=15387, points= 2, title="Ladies' Man", description="Open a door that has a girl behind it", trigger=triggerFindGirl())
+        achievement(id=15385, points= 1, title="Grim Discovery", description="Open a door that has a skeleton behind it", trigger=triggerFindSkeleton())
     // Rescue Achievements
-        achievement(id=15378, points= 5, title="Rescue 4!", description="Rescue 4 hostages in total!", trigger=triggerRescueTotal(4))
-        achievement(id=15379, points= 5, title="Rescue 7!", description="Rescue 7 hostages in total!", trigger=triggerRescueTotal(7))
-        achievement(id=15380, points=10, title="Rescue 11!", description="Rescue 11 hostages in total!", trigger=triggerRescueTotal(11))
-        achievement(id=15381, points=10, title="Rescue 15!", description="Rescue 15 hostages in total!", trigger=triggerRescueTotal(15))
-        achievement(id=15382, points=10, title="Rescue 20!", description="Rescue 20 hostages in total!", trigger=triggerRescueTotal(20))
-        achievement(id=15384, points=25, title="Rescue 29!", description="Rescue 29 hostages in total!", trigger=triggerRescueTotal(29))
+        achievement(id=15378, points= 5, title="Search and Rescue", description="Rescue 4 hostages in a single credit", trigger=triggerRescueTotal(4))
+        achievement(id=15379, points= 5, title="Field Liberator", description="Rescue 7 hostages in a single credit", trigger=triggerRescueTotal(7))
+        achievement(id=15380, points=10, title="Extraction Specialist", description="Rescue 11 hostages in a single credit", trigger=triggerRescueTotal(11))
+        achievement(id=15381, points=10, title="Hostage Hero", description="Rescue 15 hostages in a single credit", trigger=triggerRescueTotal(15))
+        achievement(id=15382, points=10, title="Guardian Angel", description="Rescue 20 hostages in a single credit", trigger=triggerRescueTotal(20))
+        achievement(id=15384, points=25, title="No One Left Behind", description="Rescue 29 hostages in a single credit", trigger=triggerRescueTotal(29))
     // Lives Achievements
-        achievement(id=15391, points=25, title="Filled Lives!", description="Obtain 6 Lives!", trigger=triggerLives(6))
+        achievement(id=15391, points=25, title="One-Man Army", description="Have 6 extra lives", trigger=triggerLives(7))
     // Bullet Achievements
-        achievement(id=15394, points= 3, title="200 Bullets!", description="Get 200 Normal Bullets!", trigger=triggerNormalBullets(200))
-        achievement(id=15395, points= 5, title="250 Bullets!", description="Get 250 Normal Bullets!", trigger=triggerNormalBullets(250))
-        achievement(id=15396, points=10, title="300 Bullets!", description="Get 300 Normal Bullets!", trigger=triggerNormalBullets(300))
-        achievement(id=15398, points= 3, title="200 Super Bullets!", description="Get 200 Super Bullets!", trigger=triggerSuperBullets(200))
-        achievement(id=15399, points= 5, title="250 Super Bullets!", description="Get 250 Super Bullets!", trigger=triggerSuperBullets(250))
-        achievement(id=15400, points=10, title="300 Super Bullets!", description="Get 300 Super Bullets!", trigger=triggerSuperBullets(300))
+        achievement(id=15394, points= 3, title="Handgun Ammo", description="Have 200 handgun bullets", trigger=triggerNormalBullets(200))
+        achievement(id=15395, points= 5, title="More Handgun Ammo", description="Have 250 handgun bullets", trigger=triggerNormalBullets(250))
+        achievement(id=15396, points=10, title="Lots of Handgun Ammo", description="Have 300 handgun bullets", trigger=triggerNormalBullets(300))
+        achievement(id=15398, points= 3, title="Machine Gun Ammo", description="Have 200 machine gun bullets", trigger=triggerSuperBullets(200))
+        achievement(id=15399, points= 5, title="More Machine Gun Ammo", description="Have 250 machine gun bullets", trigger=triggerSuperBullets(250))
+        achievement(id=15400, points=10, title="Lots of Machine Gun Ammo", description="Have 300 machine gun bullets", trigger=triggerSuperBullets(300))
     // Score Achievements
-        achievement(id=15401, points= 5, title="10k", description="Get 10.000 points!", trigger=triggerScore(10000))
-        achievement(id=15405, points=25, title="90k", description="Get 90.000 points!", trigger=triggerScore(90000))
+        achievement(id=15401, points= 5, title="Junior Agent", description="Score 10,000 points", trigger=triggerScore(10000))
+        achievement(id=15405, points=25, title="Special Agent", description="Score 90,000 points", trigger=triggerScore(90000))
     // Progression Achievements
-        achievement(id=15358, points= 5, type = "progression", title="Stage 1!", description="Finish Stage 1!", trigger=triggerClearArea(AREA_1))
-        achievement(id=15359, points= 5, type = "progression", title="Stage 2!", description="Finish Stage 2!", trigger=triggerClearArea(AREA_2))
-        achievement(id=15360, points=10, type = "progression", title="Stage 3!", description="Finish Stage 3!", trigger=triggerClearArea(AREA_3))
-        achievement(id=15361, points=10, type = "progression", title="Stage 4!", description="Finish Stage 4!", trigger=triggerClearArea(AREA_4))
-        achievement(id=15362, points=10, type = "progression", title="Stage 5!", description="Finish Stage 5!", trigger=triggerClearArea(AREA_5))
-        achievement(id=15363, points=10, type = "progression", title="Stage 6!", description="Finish Stage 6!", trigger=triggerClearArea(AREA_6))
-        achievement(id=15364, points=25, type = "progression", title="Stage 7!", description="Finish Stage 7!", trigger=triggerClearArea(AREA_7))
-        achievement(id=15365, points=10, type = "progression", title="Confront Jones!", description="Reach last boss!", trigger=triggerClearArea(AREA_8))
-        achievement(id=15366, points=25, type = "win_condition", title="Mission Completed!", description="Kill Jones and beat the game!", trigger=triggerClearArea(AREA_FINAL_BOSS))
+        achievement(id=15358, points= 5, type = "progression", title="The Jungle", description="Clear Area 1", trigger=triggerClearArea(AREA_1))
+        achievement(id=15359, points= 5, type = "progression", title="The Warehouse", description="Clear Area 2", trigger=triggerClearArea(AREA_2))
+        achievement(id=15360, points=10, type = "progression", title="The Castle Ruins", description="Clear Area 3", trigger=triggerClearArea(AREA_3))
+        achievement(id=15361, points=10, type = "progression", title="The Totems", description="Clear Area 4", trigger=triggerClearArea(AREA_4))
+        achievement(id=15362, points=10, type = "progression", title="The Sewers", description="Clear Area 5", trigger=triggerClearArea(AREA_5))
+        achievement(id=15363, points=10, type = "progression", title="The Laboratory", description="Clear Area 6", trigger=triggerClearArea(AREA_6))
+        achievement(id=15364, points=25, type = "progression", title="The Factory", description="Clear Area 7", trigger=triggerClearArea(AREA_7))
+        achievement(id=15365, points=10, type = "progression", title="The Stronghold", description="Clear Area 8", trigger=triggerClearArea(AREA_8))
+        achievement(id=15366, points=25, type = "win_condition", title="The Final Battle", description="Kill Jones and beat the game", trigger=triggerClearArea(AREA_FINAL_BOSS))
     // Various Achievements
-        achievement(id=15392, points=25, title="Prepared for Jones!", description="Play Final Stage With 6 Lives, 300 Bullets and 300 Super Bullets!", trigger=triggerBossPrepared())
-        achievement(id=15367, points=50, title="Hero End!", description="Finish the game with 29 or More Rescues!", trigger=triggerRescueTotalEnd(29))
-        achievement(id=15368, points=50, title="End of Narcotrafficking!", description="Finish the game without dying!", trigger=triggerNoDeathRun())
+        achievement(id=15392, points=25, title="Overprepared", description="Face the final boss with at least 6 lives, 300 handgun bullets and 300 machine gun bullets", trigger=triggerBossPrepared())
+        achievement(id=15367, points=50, title="We're Going Home", description="Complete the game with a total rescue count of 29", trigger=triggerRescueTotalEnd(29))
+        achievement(id=15368, points=50, title="Viper Elite", description="Complete the game without dying", trigger=triggerNoDeathRun())
 // #endregion Achievements
 
 // #region Leaderboards
