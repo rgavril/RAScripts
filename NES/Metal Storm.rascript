@@ -10,8 +10,6 @@
     function gameStateAdvanced() => byte(0x0035)
         GAME_STATE_DAMAGE_ACTIONS__GAME_OVER_SCREEN = 0x05
         GAME_STATE_STAGE_CLEAR__EXPLOSIONS_START = 0x00
-    
-    function gameStateFull() => word_be(0x0034)
 
     function stage() => byte(0x0051)
         STAGE_1_1 = 0x00
@@ -55,16 +53,16 @@
 // #region Triggers
     function triggerClearStage(stageId) {
         return
-            stage() % 0x21 == stageId &&
-            prev(gameStateFull()) != 0x0800 && 
-            gameStateFull() == 0x0800
+            (stage() == stageId || stage() == stageId + 0x21) &&
+            prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
+            gameState() == GAME_STATE_STAGE_CLEAR
     }
 
     function triggerExpertClearStage(stageId) {
         return
             stage() == stageId + 0x21 &&
-            prev(gameStateFull()) != 0x0800 && 
-            gameStateFull() == 0x0800
+            prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
+            gameState() == GAME_STATE_STAGE_CLEAR
     }
 // #endregion Triggers
 
