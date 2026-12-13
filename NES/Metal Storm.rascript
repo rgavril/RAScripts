@@ -6,8 +6,13 @@
         GAME_STATE_ATTRACT_MODE = 0x0a
         GAME_STATE_DAMAGE_ACTIONS = 0x02
         GAME_STATE_FADING = 0x03
+        GAME_STATE_STAGE_CLEAR = 0x08
     function gameStateAdvanced() => byte(0x0035)
         GAME_STATE_DAMAGE_ACTIONS__GAME_OVER_SCREEN = 0x05
+        GAME_STATE_STAGE_CLEAR__EXPLOSIONS_START = 0x00
+    
+    function gameStateFull() => word_be(0x0034)
+
     function stage() => byte(0x0051)
         STAGE_1_1 = 0x00
         STAGE_1_2 = 0x01
@@ -46,6 +51,98 @@
     function shield() => byte(0x0717)
     function score() => byte(0x0043) + byte(0x0044)*10 + byte(0x0045)*100 + byte(0x0046)*1000 + byte(0x0047)*10000 + byte(0x0048)*100000
 // #endregion Memory Locations
+
+// #region Triggers
+    function triggerClearStage(stageId) {
+        return
+            stage() % 0x21 == stageId &&
+            prev(gameStateFull()) != 0x0800 && 
+            gameStateFull() == 0x0800
+    }
+
+    function triggerExpertClearStage(stageId) {
+        return
+            stage() == stageId + 0x21 &&
+            prev(gameStateFull()) != 0x0800 && 
+            gameStateFull() == 0x0800
+    }
+// #endregion Triggers
+
+// #region Achievements
+    // Progressions
+        achievement(id = 34259, type = "progression", trigger = triggerClearStage(STAGE_1_BOSS),
+            title = "Fusion Frenzy",
+            description = "Clear Stage 1",
+            points = 10
+        )
+        achievement(id = 34260, type = "progression", trigger = triggerClearStage(STAGE_2_BOSS),
+            title = "The Fourth Element",
+            description = "Clear Stage 2",
+            points = 10
+        )
+        achievement(id = 34261, type = "progression", trigger = triggerClearStage(STAGE_3_BOSS),
+            title = "Satellite Fight",
+            description = "Clear Stage 3",
+            points = 10
+        )
+        achievement(id = 34262, type = "progression", trigger = triggerClearStage(STAGE_4_BOSS),
+            title = "Frame of Reference",
+            description = "Clear Stage 4",
+            points = 25
+        )
+        achievement(id = 34263, type = "progression", trigger = triggerClearStage(STAGE_5_BOSS),
+            title = "More than Meets the Eye",
+            description = "Clear Stage 5",
+            points = 25
+        )
+        achievement(id = 34264, type = "progression", trigger = triggerClearStage(STAGE_6_BOSS),
+            title = "Rotation Station",
+            description = "Clear Stage 6",
+            points = 25
+        )
+        achievement(id = 34265, type = "win_condition", trigger = triggerClearStage(STAGE_7_BOSS),
+            title = "Beyond Cyber-Space",
+            description = "Clear Stage 7 and beat the game...",
+            points = 25
+        )
+    
+    // Expert Mode Stage Clears
+        achievement(id = 34271, trigger = triggerExpertClearStage(STAGE_1_BOSS),
+            title = "Fusion Frenzy - Expert",
+            description = "Defeat the Fusion Reactor on Expert difficulty",
+            points = 10
+        )
+        achievement(id = 34272, trigger = triggerExpertClearStage(STAGE_2_BOSS),
+            title = "The Fourth Element - Expert",
+            description = "Defeat the Plasma Cannons on Expert difficulty",
+            points = 10
+        )
+        achievement(id = 34273, trigger = triggerExpertClearStage(STAGE_3_BOSS),
+            title = "Satellite Fight - Expert",
+            description = "Defeat the Laser Cannon Floater on Expert difficulty",
+            points = 10
+        )
+        achievement(id = 34274, trigger = triggerExpertClearStage(STAGE_4_BOSS),
+            title = "Frame of Reference - Expert",
+            description = "Defeat the Beams of Doom on Expert difficulty",
+            points = 25
+        )
+        achievement(id = 34275, trigger = triggerExpertClearStage(STAGE_5_BOSS),
+            title = "More than Meets the Eye - Expert",
+            description = "Defeat the Transformer Defense Unit on Expert difficulty",
+            points = 25
+        )
+        achievement(id = 34276, trigger = triggerExpertClearStage(STAGE_6_BOSS),
+            title = "Rotation Station - Expert",
+            description = "Defeat the Whirling Modules on Expert difficulty",
+            points = 25
+        )
+        achievement(id = 34277, trigger = triggerExpertClearStage(STAGE_7_BOSS),
+            title = "Beyond Cyber-Space - Expert",
+            description = "Defeat the Central Computer and beat the game on Expert difficulty",
+            points = 50
+        )
+// #endregion Achievements
 
 // #region Rich Presence
     stageNameLookup = {
