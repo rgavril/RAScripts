@@ -11,6 +11,7 @@
         GAME_STATE_DAMAGE_ACTIONS = 0x02
         GAME_STATE_FADING = 0x03
         GAME_STATE_STAGE_CLEAR = 0x08
+        GAME_STATE_BOSS_DIED = 0x06
     function gameStateAdvanced() => byte(0x0035)
         GAME_STATE_DAMAGE_ACTIONS__GAME_OVER_SCREEN = 0x05
         GAME_STATE_STAGE_CLEAR__EXPLOSIONS_START = 0x00
@@ -50,6 +51,7 @@
         STAGE_7_7 = 0x1f
         STAGE_7_BOSS = 0x20
     function lives() => byte(0x0716)
+    function timeRemaining() => byte(0x0054) + byte(0x0055)*10 + byte(0x0054)*100
     function shield() => byte(0x0717)
     function armour() => byte(0x05d0)
     function gravityFireball() => byte(0x043c)
@@ -78,6 +80,33 @@
             stage() == stageId + 0x21 &&
             prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
             gameState() == GAME_STATE_STAGE_CLEAR
+    }
+
+    function triggerTimedLastBoss() {
+        return
+            stage() == STAGE_7_BOSS + 0x21 &&
+            timeRemaining() >= 5 &&
+            prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
+            gameState() == GAME_STATE_STAGE_CLEAR
+    }
+
+    function triggerShieldBossWin(level) {
+        bossDiedStatesByLevel = {
+            1: 0x00,
+            2: 0x01,
+            3: 0x06,
+            4: 0x04,
+            5: 0x07,
+            6: 0x05,
+            7: 0x08
+        }
+        
+        return
+            stage() >= 0x21 &&
+            armour() == ACTIVE &&
+            prev(gameState() != GAME_STATE_BOSS_DIED) &&
+            gameState() == GAME_STATE_BOSS_DIED &&
+            gameStateAdvanced() == bossDiedStatesByLevel[level]
     }
 
     function triggerCollectArmour() {
@@ -234,6 +263,49 @@
             description = "Score 700,000 points",
             points = 25
         )
+    // Shielded Expert Boss Fights
+        achievement(id = 34284, trigger = triggerShieldBossWin(level = 1),
+            title = "Fusion Frenzy - M-308 Maniac",
+            description = "Defeat the Fusion Reactor on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34285, trigger = triggerShieldBossWin(level = 2),
+            title = "The Fourth Element - M-308 Maniac",
+            description = "Defeat the Plasma Cannons on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34286, trigger = triggerShieldBossWin(level = 3),
+            title = "Satellite Fight - M-308 Maniac",
+            description = "Defeat the Laser Cannon Floater on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34287, trigger = triggerShieldBossWin(level = 4),
+            title = "Frame of Reference - M-308 Maniac",
+            description = "Defeat the Beams of Doom on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34288, trigger = triggerShieldBossWin(level = 5),
+            title = "More than Meets the Eye - M-308 Maniac",
+            description = "Defeat the Transformer Defense Unit on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34289, trigger = triggerShieldBossWin(level = 6),
+            title = "Rotation Station - M-308 Maniac",
+            description = "Defeat the Whirling Modules on Expert difficulty with Armor active",
+            points = 25
+        )
+        achievement(id = 34290, trigger = triggerShieldBossWin(level = 7),
+            title = "Beyond Cyber-Space - M-308 Maniac",
+            description = "Defeat the Central Computer on Expert difficulty with Armor active",
+            points = 100
+        )
+
+    // Unique Challanges
+        achievement(id = 34278, trigger = triggerTimedLastBoss(),
+            title = "Force Shutdown",
+            description = "Defeat the Central Computer on Expert difficulty in under 5 seconds",
+            points = 25
+        )
 // #endregion Achievements
 
 // #region Rich Presence
@@ -287,7 +359,7 @@
         prior(gameState()) != GAME_STATE_ATTRACT_MODE,
         
         "Stage {0} • {1} Lives • Shield {2} • Score {3}",
-        rich_presence_lookup("Stage", stage(), stageNameLookup, "Unknown"),
+        rich_presence_lookup("Stage", stage() % 0x21, stageNameLookup, "Unknown"),
         rich_presence_value("Lives", lives()),
         rich_presence_lookup("Shield", shield(), { 0: "Off"}, "On"),
         rich_presence_macro("Score", score())
