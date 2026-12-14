@@ -12,6 +12,7 @@
         GAME_STATE_FADING = 0x03
         GAME_STATE_STAGE_CLEAR = 0x08
         GAME_STATE_BOSS_DIED = 0x06
+        GAME_STATE_PASSWORD = 0x09
     function gameStateAdvanced() => byte(0x0035)
         GAME_STATE_DAMAGE_ACTIONS__GAME_OVER_SCREEN = 0x05
         GAME_STATE_STAGE_CLEAR__EXPLOSIONS_START = 0x00
@@ -140,6 +141,7 @@
     function triggerScore(targetScore) {
         return
             gameState() != GAME_STATE_ATTRACT_MODE &&
+            gameState() != GAME_STATE_PASSWORD &&
             prev(score()) < targetScore &&
             score() >= targetScore
     }
