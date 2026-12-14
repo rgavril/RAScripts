@@ -2,7 +2,11 @@
 // #ID = 1832
 
 // #region Memory Locations
+    INACTIVE = 0x00
+    ACTIVE = 0x80
+
     function gameState() => byte(0x0034)
+        GAME_STATE_GAMEPLAY = 0x00
         GAME_STATE_ATTRACT_MODE = 0x0a
         GAME_STATE_DAMAGE_ACTIONS = 0x02
         GAME_STATE_FADING = 0x03
@@ -47,7 +51,18 @@
         STAGE_7_BOSS = 0x20
     function lives() => byte(0x0716)
     function shield() => byte(0x0717)
-    function score() => byte(0x0043) + byte(0x0044)*10 + byte(0x0045)*100 + byte(0x0046)*1000 + byte(0x0047)*10000 + byte(0x0048)*100000
+    function armour() => byte(0x05d0)
+    function gravityFireball() => byte(0x043c)
+    function powerBeam() => byte(0x0718)
+    //function score() => byte(0x0043) + byte(0x0044)*10 + byte(0x0045)*100 + byte(0x0046)*1000 + byte(0x0047)*10000 + byte(0x0048)*100000
+    function score() => 
+        0
+        + byte(0x0043) - bit7(0x0043) * 0xf2
+        + byte(0x0044)*10 - bit7(0x0044) * 0xf2 * 10
+        + byte(0x0045)*100 - bit7(0x0045) * 0xf2 * 100
+        + byte(0x0046)*1000 - bit7(0x0046) * 0xf2 * 1000
+        + byte(0x0047)*10000 - bit7(0x0047) * 0xf2 * 10000
+        + byte(0x0048)*100000 - bit7(0x0048) * 0xf2 * 100000
 // #endregion Memory Locations
 
 // #region Triggers
@@ -63,6 +78,41 @@
             stage() == stageId + 0x21 &&
             prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
             gameState() == GAME_STATE_STAGE_CLEAR
+    }
+
+    function triggerCollectArmour() {
+        return
+            gameState() == GAME_STATE_GAMEPLAY &&
+            prev(armour()) == INACTIVE &&
+            armour() == ACTIVE
+    }
+
+    function triggerCollectGravityFireball() {
+        return
+            gameState() == GAME_STATE_GAMEPLAY &&
+            prev(gravityFireball()) == INACTIVE &&
+            gravityFireball() == ACTIVE
+    }
+
+    function triggerCollectShield() {
+        return
+            gameState() == GAME_STATE_GAMEPLAY &&
+            prev(shield()) == INACTIVE &&
+            shield() == ACTIVE
+    }
+
+    function triggerCollectPowerBeam() {
+        return
+            gameState() == GAME_STATE_GAMEPLAY &&
+            prev(powerBeam()) == INACTIVE &&
+            powerBeam() == ACTIVE  
+    }
+
+    function triggerScore(targetScore) {
+        return
+            gameState() != GAME_STATE_ATTRACT_MODE &&
+            prev(score()) < targetScore &&
+            score() >= targetScore
     }
 // #endregion Triggers
 
@@ -139,6 +189,50 @@
             title = "Beyond Cyber-Space - Expert",
             description = "Defeat the Central Computer and beat the game on Expert difficulty",
             points = 50
+        )
+
+    // Collectibles
+        achievement(id = 34266, trigger = triggerCollectArmour(),
+            title = "Mech Insurance",
+            description = "Collect the Armor",
+            points = 5
+        )
+        achievement(id = 34267, trigger = triggerCollectGravityFireball(),
+            title = "Cast-Iron Comet",
+            description = "Collect the Gravity Fireball",
+            points = 5
+        )
+        achievement(id = 34268, trigger = triggerCollectShield(),
+            title = "The Bot That Bounces Back",
+            description = "Collect the Shield Force",
+            points = 5
+        )
+        achievement(id = 34270, trigger = triggerCollectPowerBeam(),
+            title = "Gravity Gunner",
+            description = "Collect the Power Beam",
+            points = 5
+        )
+
+    // Score
+        achievement(id = 34279, trigger = triggerScore(50000),
+            title = "Beginner Trooper",
+            description = "Score 50,000 points",
+            points = 10
+        )
+        achievement(id = 34280, trigger = triggerScore(100000),
+            title = "Advanced Trooper",
+            description = "Score 100,000 points",
+            points = 10
+        )
+        achievement(id = 34281, trigger = triggerScore(300000),
+            title = "Veteran Trooper",
+            description = "Score 300,000 points",
+            points = 25
+        )
+        achievement(id = 34282, trigger = triggerScore(700000),
+            title = "Master Trooper",
+            description = "Score 700,000 points",
+            points = 25
         )
 // #endregion Achievements
 
