@@ -57,7 +57,6 @@
     function armour() => byte(0x05d0)
     function gravityFireball() => byte(0x043c)
     function powerBeam() => byte(0x0718)
-    //function score() => byte(0x0043) + byte(0x0044)*10 + byte(0x0045)*100 + byte(0x0046)*1000 + byte(0x0047)*10000 + byte(0x0048)*100000
     function score() => 
         0
         + byte(0x0043) - bit7(0x0043) * 0xf2
@@ -68,12 +67,35 @@
         + byte(0x0048)*100000 - bit7(0x0048) * 0xf2 * 100000
 // #endregion Memory Locations
 
+// #region Helpers
+    function disableWrongPasswords() {
+        return 
+            disable_when(
+                gameState() == GAME_STATE_PASSWORD && lives() > 9 // Almost impossible to get to 9 lives in normal gameplay
+                || powerBeam() + armour() + gravityFireball() > ACTIVE // Only one can be active at one time in normal play
+                ,
+                until = gameState() == GAME_STATE_ATTRACT_MODE // Reset when back in main menu
+            ) 
+    }
+
+    function disableAllPasswords() {
+        return
+            disable_when(
+                gameState() == GAME_STATE_PASSWORD && gameStateAdvanced() == 0x03 // Correct Password
+                ,
+                until = gameState() == GAME_STATE_ATTRACT_MODE // Reset when back in main menu
+            )
+    }
+// #endregion Helpers
+
 // #region Triggers
     function triggerClearStage(stageId) {
         return
             (stage() == stageId || stage() == stageId + 0x21) &&
             prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
             gameState() == GAME_STATE_STAGE_CLEAR
+
+            && disableAllPasswords()
     }
 
     function triggerExpertClearStage(stageId) {
@@ -81,6 +103,8 @@
             stage() == stageId + 0x21 &&
             prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
             gameState() == GAME_STATE_STAGE_CLEAR
+
+            && disableWrongPasswords()
     }
 
     function triggerTimedLastBoss() {
@@ -89,6 +113,8 @@
             timeRemaining() >= 5 &&
             prev(gameState()) != GAME_STATE_STAGE_CLEAR && 
             gameState() == GAME_STATE_STAGE_CLEAR
+
+            && disableWrongPasswords()
     }
 
     function triggerShieldBossWin(level) {
@@ -108,6 +134,8 @@
             prev(gameState() != GAME_STATE_BOSS_DIED) &&
             gameState() == GAME_STATE_BOSS_DIED &&
             gameStateAdvanced() == bossDiedStatesByLevel[level]
+
+            && disableWrongPasswords()
     }
 
     function triggerCollectArmour() {
@@ -144,44 +172,46 @@
             gameState() != GAME_STATE_PASSWORD &&
             prev(score()) < targetScore &&
             score() >= targetScore
+
+            && disableAllPasswords()
     }
 // #endregion Triggers
 
 // #region Achievements
     // Progressions
         achievement(id = 34259, type = "progression", trigger = triggerClearStage(STAGE_1_BOSS),
-            title = "Fusion Frenzy",
-            description = "Clear Stage 1",
+            title = "Access Corridor Alpha",
+            description = "Clear Stage 1 without using passwords",
             points = 10
         )
         achievement(id = 34260, type = "progression", trigger = triggerClearStage(STAGE_2_BOSS),
-            title = "The Fourth Element",
-            description = "Clear Stage 2",
+            title = "Tesseract Tunnel",
+            description = "Clear Stage 2 without using passwords",
             points = 10
         )
         achievement(id = 34261, type = "progression", trigger = triggerClearStage(STAGE_3_BOSS),
-            title = "Satellite Fight",
-            description = "Clear Stage 3",
+            title = "Gravitarian Access Corridor",
+            description = "Clear Stage 3 without using passwords",
             points = 10
         )
         achievement(id = 34262, type = "progression", trigger = triggerClearStage(STAGE_4_BOSS),
-            title = "Frame of Reference",
-            description = "Clear Stage 4",
+            title = "The Cage",
+            description = "Clear Stage 4 without using passwords",
             points = 25
         )
         achievement(id = 34263, type = "progression", trigger = triggerClearStage(STAGE_5_BOSS),
-            title = "More than Meets the Eye",
-            description = "Clear Stage 5",
+            title = "Laser Defence Corridor",
+            description = "Clear Stage 5 without using passwords",
             points = 25
         )
         achievement(id = 34264, type = "progression", trigger = triggerClearStage(STAGE_6_BOSS),
-            title = "Rotation Station",
-            description = "Clear Stage 6",
+            title = "Free Fall Corridor",
+            description = "Clear Stage 6 without using passwords",
             points = 25
         )
         achievement(id = 34265, type = "win_condition", trigger = triggerClearStage(STAGE_7_BOSS),
-            title = "Beyond Cyber-Space",
-            description = "Clear Stage 7 and beat the game...",
+            title = "The Core",
+            description = "Clear Stage 7 and beat the game without using passwords",
             points = 25
         )
     
@@ -247,22 +277,22 @@
     // Score
         achievement(id = 34279, trigger = triggerScore(50000),
             title = "Beginner Trooper",
-            description = "Score 50,000 points",
+            description = "Score 50,000 points without using passwords",
             points = 10
         )
         achievement(id = 34280, trigger = triggerScore(100000),
             title = "Advanced Trooper",
-            description = "Score 100,000 points",
+            description = "Score 100,000 points without using passwords",
             points = 10
         )
         achievement(id = 34281, trigger = triggerScore(300000),
             title = "Veteran Trooper",
-            description = "Score 300,000 points",
+            description = "Score 300,000 points without using passwords",
             points = 25
         )
         achievement(id = 34282, trigger = triggerScore(700000),
             title = "Master Trooper",
-            description = "Score 700,000 points",
+            description = "Score 700,000 points without using passwords",
             points = 25
         )
     // Shielded Expert Boss Fights
