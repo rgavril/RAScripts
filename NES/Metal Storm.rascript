@@ -7,12 +7,13 @@
 
     function gameState() => byte(0x0034)
         GAME_STATE_GAMEPLAY = 0x00
-        GAME_STATE_ATTRACT_MODE = 0x0a
         GAME_STATE_DAMAGE_ACTIONS = 0x02
         GAME_STATE_FADING = 0x03
+        GAME_STATE_ATTRACT_MODE = 0x0a
         GAME_STATE_STAGE_CLEAR = 0x08
         GAME_STATE_BOSS_DIED = 0x06
         GAME_STATE_PASSWORD = 0x09
+        GAME_STATE_STAGE_START = 0x05
     function gameStateAdvanced() => byte(0x0035)
         GAME_STATE_DAMAGE_ACTIONS__GAME_OVER_SCREEN = 0x05
         GAME_STATE_STAGE_CLEAR__EXPLOSIONS_START = 0x00
@@ -339,6 +340,23 @@
             points = 25
         )
 // #endregion Achievements
+
+// #region Leaderboards
+    leaderboard(
+        title = "High Score",
+        description = "Highest score without passwords",
+        format = "SCORE",
+        start =
+            lives() == 0 &&
+            prev(gameState()) == GAME_STATE_DAMAGE_ACTIONS && prev(gameStateAdvanced()) == 0x01 &&
+            gameState() == GAME_STATE_DAMAGE_ACTIONS && gameStateAdvanced() == 0x02
+            
+            && disableAllPasswords(),
+        cancel = always_false(), 
+        submit = always_true(),
+        value = score()
+    )
+// #endregion Leaderboards
 
 // #region Rich Presence
     stageNameLookup = {
