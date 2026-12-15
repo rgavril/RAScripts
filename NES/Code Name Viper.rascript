@@ -44,6 +44,7 @@
     function lives() => byte(0x06e8)
     function credits() => byte(0x0756)
     function timeRemaining() => byte(0x06e6)
+    function timeRemainingFrames() => byte(0x00ee)
     function bombsFound() => byte(0x06ee)
     function boyFound() => byte(0x06ec)
     function girlFound() => byte(0x06f0)
@@ -172,10 +173,10 @@
                 demoMode() == FALSE &&
                 lives() != 0 &&
                 area() == AREA_1 &&
-                timeRemaining() == 200 &&
                 stageScrollX() == 0x0400 && 
                 stageScrollY() == 0x09c0 &&
-                prev(soundTrigger()) != SOUND_MUSIC_STAGE_1_AND_2 && soundTrigger() == SOUND_MUSIC_STAGE_1_AND_2
+                timeRemaining() == 200 &&
+                prev(timeRemainingFrames()) == 60 && timeRemainingFrames() == 59
             ) &&
             never(
                 lives() < prev(lives())
@@ -368,8 +369,11 @@
             demoMode() == FALSE &&
             area() == AREA_1 &&
             difficulty() == DIFFICULTY_NORMAL &&
-            prev(tilesetLoaded()) == TILESET_MAIN_MENU && 
-            tilesetLoaded() == TILESET_FIRST_CUTSCENE,
+            area() == AREA_1 &&
+            stageScrollX() == 0x0400 && 
+            stageScrollY() == 0x09c0 &&
+            timeRemaining() == 200 &&
+            prev(timeRemainingFrames()) == 60 && timeRemainingFrames() == 59
         cancel = 
             demoMode() == TRUE || 
             tilesetLoaded() == TILESET_MAIN_MENU,
