@@ -52,6 +52,7 @@
         STAGE_7_BOSS_RUSH_6 = 0x1e
         STAGE_7_7 = 0x1f
         STAGE_7_BOSS = 0x20
+        STAGE_GAME_END_CREDITS = 0xff
     function lives() => byte(0x0716)
     function timeRemaining() => byte(0x0054) + byte(0x0055)*10 + byte(0x0054)*100
     function shield() => byte(0x0717)
@@ -142,6 +143,7 @@
     function triggerCollectArmour() {
         return
             gameState() == GAME_STATE_GAMEPLAY &&
+            stage() != STAGE_GAME_END_CREDITS &&
             prev(armour()) == INACTIVE &&
             armour() == ACTIVE
     }
@@ -149,6 +151,7 @@
     function triggerCollectGravityFireball() {
         return
             gameState() == GAME_STATE_GAMEPLAY &&
+            stage() != STAGE_GAME_END_CREDITS &&
             prev(gravityFireball()) == INACTIVE &&
             gravityFireball() == ACTIVE
     }
@@ -156,6 +159,7 @@
     function triggerCollectShield() {
         return
             gameState() == GAME_STATE_GAMEPLAY &&
+            stage() != STAGE_GAME_END_CREDITS &&
             prev(shield()) == INACTIVE &&
             shield() == ACTIVE
     }
@@ -163,12 +167,14 @@
     function triggerCollectPowerBeam() {
         return
             gameState() == GAME_STATE_GAMEPLAY &&
+            stage() != STAGE_GAME_END_CREDITS &&
             prev(powerBeam()) == INACTIVE &&
             powerBeam() == ACTIVE  
     }
 
     function triggerScore(targetScore) {
         return
+            stage() != STAGE_GAME_END_CREDITS &&
             gameState() != GAME_STATE_ATTRACT_MODE &&
             gameState() != GAME_STATE_PASSWORD &&
             prev(score()) < targetScore &&
@@ -347,10 +353,13 @@
         description = "Highest score without passwords",
         format = "SCORE",
         start =
+            (
             lives() == 0 &&
             prev(gameState()) == GAME_STATE_DAMAGE_ACTIONS && prev(gameStateAdvanced()) == 0x01 &&
             gameState() == GAME_STATE_DAMAGE_ACTIONS && gameStateAdvanced() == 0x02
-            
+            ) || (
+                0 == 1
+            )
             && disableAllPasswords(),
         cancel = always_false(), 
         submit = always_true(),
