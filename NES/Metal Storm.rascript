@@ -353,13 +353,17 @@
         description = "Highest score without passwords",
         format = "SCORE",
         start =
-            (
-            lives() == 0 &&
-            prev(gameState()) == GAME_STATE_DAMAGE_ACTIONS && prev(gameStateAdvanced()) == 0x01 &&
-            gameState() == GAME_STATE_DAMAGE_ACTIONS && gameStateAdvanced() == 0x02
+            ((
+                // Game Over
+                lives() == 0 &&
+                prev(gameState()) == GAME_STATE_DAMAGE_ACTIONS && prev(gameStateAdvanced()) == 0x01 &&
+                gameState() == GAME_STATE_DAMAGE_ACTIONS && gameStateAdvanced() == 0x02
             ) || (
-                0 == 1
-            )
+                // Finish stage 7 on expert
+                stage() == STAGE_7_BOSS + 0x21 &&
+                prev(gameState() != GAME_STATE_BOSS_DIED) &&
+                gameState() == GAME_STATE_BOSS_DIED
+            ))
             && disableAllPasswords(),
         cancel = always_false(), 
         submit = always_true(),
