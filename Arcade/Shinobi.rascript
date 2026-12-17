@@ -17,13 +17,14 @@
     function magicRemaining() => byte(0x1779)
     function lives() => byte(0x1751)
     function score() => bcd(word(0x1740)) * 10000 + bcd(word(0x1742))
+    function shotsFiredCount() => byte(0x0308f)
 
     // From Game State
     function stateAttractMode() => bit0(0x3027)
     function stateActivePlayer() => bit1(0x3027) + 1
     function stateTwoPlayerGame() => bit2(0x3027)
     function stateLifeLost() => bit3(0x3027)
-    function stateStageClearAnimation() => bit4(0x3027)
+    function stateNonBossStageClear() => bit4(0x3027)
     function stageClearBonusScreen() => bit5(0x3027)
 
     // Button
@@ -143,14 +144,38 @@
             && (
                 (
                     missionStage() < 0x04
-                    && prev(stateStageClearAnimation()) == FALSE
-                    && stateStageClearAnimation() == TRUE
+                    && prev(stateNonBossStageClear()) != TRUE
+                    && stateNonBossStageClear() == TRUE
                 ) || (
                     missionStage() == 0x04
                     && prev(bossHealth()) > 0
                     && bossHealth() == 0
                 )
             )
+    }
+
+    function triggerMeleeBonus() {
+        requiredConditions = 
+            //dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            //&& dipSwitchLives() <= 3
+            // && stateTwoPlayerGame() != TRUE
+            stateTwoPlayerGame() != TRUE
+
+        startConditions = 
+            missionStage() < 0x04
+            && timeInStageSeconds() == 0x00
+            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+
+        cancelConditions =
+            never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(shotsFiredCount() > prev(shotsFiredCount()))
+
+        triggerConditions =
+            prev(stateNonBossStageClear()) != TRUE
+            && stateNonBossStageClear() == TRUE
+
+        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
 // #endregion Triggers
 
@@ -239,6 +264,11 @@
             title = "Magic Bonus",
             description = "Complete any round without using your magic",
             points = 3
+        )
+        achievement( id = 214693, trigger = triggerMeleeBonus(),
+            title = "Melee Bonus",
+            description = "Complete any round without firing a single shot",
+            points = 5
         )
 
 // #endregion Achievements
