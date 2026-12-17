@@ -1,0 +1,258 @@
+// Shinobi (Arcade)
+// #ID = 11853
+
+// #region Memory Addresses
+    TRUE = 0x01
+    FALSE = 0x00
+
+    function dipSwitchLives() => byte(0x3018)
+    function dipSwitchDifficulty() => byte(0x302f)
+        DIFFICULTY_EASY = 0x01
+        DIFFICULTY_NORMAL = 0x02
+        DIFFICULTY_HARD = 0x03
+        DIFFICULTY_HARDEST = 0x04
+
+    function credits() => byte(0x3001)
+    function creditsUsed() => byte(0x175a)
+    function magicRemaining() => byte(0x1779)
+    function lives() => byte(0x1751)
+    function score() => bcd(word(0x1740)) * 10000 + bcd(word(0x1742))
+
+    // From Game State
+    function stateAttractMode() => bit0(0x3027)
+    function stateActivePlayer() => bit1(0x3027) + 1
+    function stateTwoPlayerGame() => bit2(0x3027)
+    function stateLifeLost() => bit3(0x3027)
+    function stateStageClearAnimation() => bit4(0x3027)
+    function stageClearBonusScreen() => bit5(0x3027)
+
+    // Button
+    function buttonMagic() => bit0(0x1753)
+
+    // Time in Stage
+    function timeInStageSeconds() => word(0x1764)
+    function timeInStageFrames() => byte(0x3029)
+
+    function bossHealth() => byte(0x0890)
+
+    function mission() => byte(0x178d)
+    function missionStage() => byte(0x1780)
+        STAGE = {
+            1: {
+                "STAGE" : {1: 0x00, 2: 0x03 },
+                "BOSS"  : 0x04,
+                "BONUS" : 0x05
+            },
+            2: {
+                "STAGE" : {1: 0x00, 2: 0x01, 3: 0x03 },
+                "BOSS"  : 0x04,
+                "BONUS" : 0x05
+            },
+            3: {
+                "STAGE" : {1: 0x00, 2: 0x02, 3: 0x03 },
+                "BOSS"  : 0x04,
+                "BONUS" : 0x05
+            },
+            4: {
+                "STAGE" : {1: 0x00, 2: 0x01, 3: 0x02 },
+                "BOSS"  : 0x04,
+                "BONUS" : 0x05
+            },
+            5: {
+                "STAGE" : {1: 0x00, 2: 0x01, 3: 0x02 },
+                "BOSS"  : 0x04
+            }
+        }
+
+// #endregion Memory Address
+
+// #region Triggers
+    function triggerDeathlessMission(targetMission) {
+        requiredConditions = 
+            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            && dipSwitchLives() <= 3
+            && stateTwoPlayerGame() != TRUE
+
+        startConditions = 
+            mission() == targetMission
+            && missionStage() == STAGE[targetMission]["STAGE"][1]
+            && timeInStageSeconds() == 0x00
+            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+
+        cancelConditions =
+            never(mission() != targetMission)
+            && never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(stateLifeLost() == TRUE)
+
+        triggerConditions =
+            missionStage() == STAGE[targetMission]["BOSS"]
+            && prev(bossHealth()) > 0 && bossHealth() == 0
+
+        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function trigerMagiclessMission(targetMission) {
+        requiredConditions = 
+            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            && dipSwitchLives() <= 3
+            && stateTwoPlayerGame() != TRUE
+
+        startConditions = 
+            mission() == targetMission
+            && missionStage() == STAGE[targetMission]["STAGE"][1]
+            && timeInStageSeconds() == 0x00
+            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+
+        cancelConditions =
+            never(mission() != targetMission)
+            && never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(
+                prev(magicRemaining()) > magicRemaining()
+                && buttonMagic() == TRUE
+            )
+
+        triggerConditions =
+            missionStage() == STAGE[targetMission]["BOSS"]
+            && prev(bossHealth()) > 0 && bossHealth() == 0
+
+        if (targetMission == 3) {
+            triggerConditions = 
+                prev(missionStage()) == STAGE[3]["STAGE"][3]
+                && missionStage() == STAGE[3]["BOSS"]
+        }
+
+        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function triggerClearMission(targetMission) {
+        return
+            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            && dipSwitchLives() <= 3
+            && stateAttractMode() != TRUE
+            && mission() == targetMission
+            && missionStage() == STAGE[targetMission]["BOSS"]
+            && prev(bossHealth()) > 0 && bossHealth() == 0
+    }
+
+    function triggerMagicBonus() {
+        return
+            stateAttractMode() != TRUE
+            && magicRemaining() > 0
+            && (
+                (
+                    missionStage() < 0x04
+                    && prev(stateStageClearAnimation()) == FALSE
+                    && stateStageClearAnimation() == TRUE
+                ) || (
+                    missionStage() == 0x04
+                    && prev(bossHealth()) > 0
+                    && bossHealth() == 0
+                )
+            )
+    }
+// #endregion Triggers
+
+// #region Achievements
+    // Progression Achievements
+        achievement( id = 214667, trigger = triggerClearMission(1), type="progression",
+            title = "Defeat Ken-Oh",
+            description = "Complete Mission One (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214666, trigger = triggerClearMission(2), type="progression",
+            title = "Defeat Black Turtle",
+            description = "Complete Mission Two (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214670, trigger = triggerClearMission(3), type="progression",
+            title = "Defeat Mandara",
+            description = "Complete Mission Three (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214669, trigger = triggerClearMission(4), type="progression",
+            title = "Defeat Lobster",
+            description = "Complete Mission Four (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214672, trigger = triggerClearMission(5), type="win_condition",
+            title = "Defeat Masked Ninja",
+            description = "Defeat the enemy ninja boss and bring down the terrorist organization! (Normal+, Lives <=3)",
+            points = 25
+        )
+
+    // Deathless Stage Clear
+        achievement( id = 214673, trigger = triggerDeathlessMission(1),
+            title = "Mission 1 Deathless",
+            description = "Complete Mission 1 without losing a life (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214676, trigger = triggerDeathlessMission(2),
+            title = "Mission 2 Deathless",
+            description = "Complete Mission 2 without losing a life (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214679, trigger = triggerDeathlessMission(3),
+            title = "Mission 3 Deathless",
+            description = "Complete Mission 3 without losing a life (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214682, trigger = triggerDeathlessMission(4),
+            title = "Mission 4 Deathless",
+            description = "Complete Mission 4 without losing a life (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214685, trigger = triggerDeathlessMission(5),
+            title = "Mission 5 Deathless",
+            description = "Complete Mission 5 without losing a life (Normal+, Lives <=3)",
+            points = 25
+        )
+    // Magicless Stage Clear
+        achievement( id = 214674, trigger = trigerMagiclessMission(1),
+            title = "Mission 1 Magicless",
+            description = "Complete Mission 1 without using magic (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214677, trigger = trigerMagiclessMission(2),
+            title = "Mission 2 Magicless",
+            description = "Complete Mission 2 without using magic (Normal+, Lives <=3)",
+            points = 5
+        )
+        achievement( id = 214680, trigger = trigerMagiclessMission(3),
+            title = "Mission 3 Magicless",
+            description = "Reach the boss of Mission 3 without using magic (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214683, trigger = trigerMagiclessMission(4),
+            title = "Mission 4 Magicless",
+            description = "Complete Mission 4 without using magic (Normal+, Lives <=3)",
+            points = 10
+        )
+        achievement( id = 214686, trigger = trigerMagiclessMission(5),
+            title = "Mission 5 Magicless",
+            description = "Complete Mission 5 without using magic (Normal+, Lives <=3)",
+            points = 25
+        )
+    // Limit Attack Stage Clears
+        achievement( id = 214692, trigger = triggerMagicBonus(),
+            title = "Magic Bonus",
+            description = "Complete any round without using your magic",
+            points = 3
+        )
+
+// #endregion Achievements
+
+// #region RichPresence
+    // P1 • Mission 2 • Lives 3 • Used 4 Credits • 12911000
+    rich_presence_conditional_display(
+        stateAttractMode() == FALSE,
+        "Mission {0} • Lives {1} • Used {2} Credits  • Score {3}",
+        rich_presence_value("Mission", mission()),
+        rich_presence_value("Lives", lives()-1),
+        rich_presence_value("Credits", creditsUsed()),
+        rich_presence_macro("Score", score())
+    )
+
+    rich_presence_display("In Attract Mode")
+// #endregion RichPresence
