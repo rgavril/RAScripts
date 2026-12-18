@@ -495,7 +495,7 @@
             && prev(stateAttractMode()) == TRUE && stateAttractMode() == FALSE
         ,
         cancel =
-            prev(lives()) > 0 && lives() == 0
+            prev(stateAttractMode()) == FALSE && stateAttractMode() == TRUE
         ,
         submit = 
             mission() == 5 
@@ -522,7 +522,7 @@
             && prev(stateAttractMode()) == TRUE && stateAttractMode() == FALSE
         ,
         cancel =
-            prev(lives()) > 0 && lives() == 0
+            prev(stateAttractMode()) == FALSE && stateAttractMode() == TRUE
         ,
         submit = 
             mission() == 5 
