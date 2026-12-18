@@ -67,6 +67,33 @@
 
 // #endregion Memory Address
 
+// #region Frames
+    function frameTimeInStageStarts() {
+        return
+            timeInStageSeconds() == 0x00
+            && prev(timeInStageFrames()) == 0x00
+            && timeInStageFrames() == 0x01
+    }
+
+    function frameBossHealthZeroed() {
+        return
+            prev(bossHealth()) > 0
+            && bossHealth() == 0
+    }
+
+    function frameRegularStageCleared() {
+        return
+            prev(stateNonBossStageClear()) != TRUE
+            && stateNonBossStageClear() == TRUE
+    }
+
+    function frameMagicUsed() {
+        return
+            prev(magicRemaining()) > magicRemaining()
+            && buttonMagic() == TRUE
+    }
+// #endregion Frames
+
 // #region Triggers
     function triggerDeathlessMission(targetMission) {
         requiredConditions = 
@@ -77,8 +104,7 @@
         startConditions = 
             mission() == targetMission
             && missionStage() == STAGE[targetMission]["STAGE"][1]
-            && timeInStageSeconds() == 0x00
-            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+            && frameTimeInStageStarts()
 
         cancelConditions =
             never(mission() != targetMission)
@@ -88,7 +114,7 @@
 
         triggerConditions =
             missionStage() == STAGE[targetMission]["BOSS"]
-            && prev(bossHealth()) > 0 && bossHealth() == 0
+            && frameBossHealthZeroed()
 
         return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
@@ -102,21 +128,17 @@
         startConditions = 
             mission() == targetMission
             && missionStage() == STAGE[targetMission]["STAGE"][1]
-            && timeInStageSeconds() == 0x00
-            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+            && frameTimeInStageStarts()
 
         cancelConditions =
             never(mission() != targetMission)
             && never(stateAttractMode() == TRUE)
             && never(lives() == 0)
-            && never(
-                prev(magicRemaining()) > magicRemaining()
-                && buttonMagic() == TRUE
-            )
+            && never(frameMagicUsed())
 
         triggerConditions =
             missionStage() == STAGE[targetMission]["BOSS"]
-            && prev(bossHealth()) > 0 && bossHealth() == 0
+            && frameBossHealthZeroed()
 
         if (targetMission == 3) {
             triggerConditions = 
@@ -134,7 +156,7 @@
             && stateAttractMode() != TRUE
             && mission() == targetMission
             && missionStage() == STAGE[targetMission]["BOSS"]
-            && prev(bossHealth()) > 0 && bossHealth() == 0
+            && frameBossHealthZeroed()
     }
 
     function triggerMagicBonus() {
@@ -144,12 +166,10 @@
             && (
                 (
                     missionStage() < 0x04
-                    && prev(stateNonBossStageClear()) != TRUE
-                    && stateNonBossStageClear() == TRUE
+                    && frameRegularStageCleared()
                 ) || (
                     missionStage() == 0x04
-                    && prev(bossHealth()) > 0
-                    && bossHealth() == 0
+                    && frameBossHealthZeroed()
                 )
             )
     }
@@ -163,8 +183,7 @@
 
         startConditions = 
             missionStage() < 0x04
-            && timeInStageSeconds() == 0x00
-            && prev(timeInStageFrames()) == 0x00 && timeInStageFrames() == 0x01
+            && frameTimeInStageStarts()
 
         cancelConditions =
             never(stateAttractMode() == TRUE)
@@ -174,6 +193,29 @@
         triggerConditions =
             prev(stateNonBossStageClear()) != TRUE
             && stateNonBossStageClear() == TRUE
+
+        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function triggerBoss1MeleeOnly() {
+        requiredConditions = 
+            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            && dipSwitchLives() <= 3
+            && stateTwoPlayerGame() != TRUE
+
+        startConditions = 
+            missionStage() == STAGE[1]["BOSS"]
+            && frameTimeInStageStarts()
+
+        cancelConditions =
+            never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(missionStage() != STAGE[1]["BOSS"])
+            && never(shotsFiredCount() > prev(shotsFiredCount()))
+
+        triggerConditions =
+            prev(bossHealth()) > 0
+            && bossHealth() == 0
 
         return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
@@ -269,6 +311,11 @@
             title = "Melee Bonus",
             description = "Complete any round without firing a single shot",
             points = 5
+        )
+        achievement( id = 214668, trigger = triggerBoss1MeleeOnly(),
+            title = "Defeat Ken-Oh Melee Only",
+            description = "Defeat Ken-Oh using only melee attacks (Normal+, Lives <=3",
+            points = 10
         )
 
 // #endregion Achievements
