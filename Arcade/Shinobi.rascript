@@ -431,6 +431,110 @@
         )
 // #endregion Achievements
 
+// #region Leaderboards
+    // High Score (Default, 1P Only)
+    leaderboard(
+        id = 33751,
+        title = "High Score (Default, 1P Only)",
+        description = "Get the highest score on your first credit on default settings (Normal Difficulty, 3 Lives, Slow Bullet Speed)",
+        start = 
+            stateAttractMode() == FALSE
+            && dipSwitchDifficulty() == DIFFICULTY_NORMAL
+            && dipSwitchLives() == 3
+            && dipSwitchEnemySpeed() == ENEMY_SPEED_SLOW
+            && stateTwoPlayerGame() != TRUE
+            && creditsUsed() == 1
+            && (
+                ( prev(lives()) > 0 && lives() == 0 )
+                ||
+                ( mission() == 5 && missionStage() == MISSION[5]["BOSS"] && frameBossHealthZeroed() )
+            )
+        ,
+        cancel = always_false(),
+        submit = always_true(),
+        value = scoreBCD(),
+        format = "SCORE"
+    )
+
+    // High Score (Hardest, 1P Only)
+    leaderboard(
+        id = 33752,
+        title = "High Score (Hardest, 1P Only)",
+        description = "Get the highest score on your first credit on hardest settings (Hardest Difficulty, 2 Lives, Fast Bullet Speed)",
+        start = 
+            stateAttractMode() == FALSE
+            && dipSwitchDifficulty() == DIFFICULTY_HARDEST
+            && dipSwitchLives() == 2
+            && dipSwitchEnemySpeed() == ENEMY_SPEED_FAST
+            && stateTwoPlayerGame() != TRUE
+            && creditsUsed() == 1
+            && (
+                ( prev(lives()) > 0 && lives() == 0 )
+                ||
+                ( mission() == 5 && missionStage() == MISSION[5]["BOSS"] && frameBossHealthZeroed() )
+            )
+        ,
+        cancel = always_false(),
+        submit = always_true(),
+        value = scoreBCD(),
+        format = "SCORE"
+    )
+
+    // Time Attack (Default, 1P Only)
+    leaderboard(
+        id = 33753,
+        title = "Time Attack (Default, 1P Only)",
+        description = "Complete the game in the fastest time (Normal Difficulty, 3 Lives, Slow Bullet Speed, Continues OK)",
+        start = 
+            dipSwitchDifficulty() == DIFFICULTY_NORMAL
+            && dipSwitchLives() == 3
+            && dipSwitchEnemySpeed() == ENEMY_SPEED_SLOW
+            && stateTwoPlayerGame() != TRUE
+            && mission() == 1
+            && missionStage() == MISSION[1]["STAGE"][1]
+            && prev(stateAttractMode()) == TRUE && stateAttractMode() == FALSE
+        ,
+        cancel =
+            prev(lives()) > 0 && lives() == 0
+        ,
+        submit = 
+            mission() == 5 
+            && missionStage() == MISSION[5]["BOSS"] 
+            && frameBossHealthZeroed()
+        ,
+        value = always_true(),
+        format = "FRAMES",
+        lower_is_better = true
+    )
+
+    // Time Attack (Hardest, 1P Only)
+    leaderboard(
+        id = 33754,
+        title = "Time Attack (Hardest, 1P Only)",
+        description = "Complete the game in the fastest time (Hardest Difficulty, 2 Lives, Fast Bullet Speed, Continues OK)",
+        start = 
+            dipSwitchDifficulty() == DIFFICULTY_HARDEST
+            && dipSwitchLives() == 2
+            && dipSwitchEnemySpeed() == ENEMY_SPEED_FAST
+            && stateTwoPlayerGame() != TRUE
+            && mission() == 1
+            && missionStage() == MISSION[1]["STAGE"][1]
+            && prev(stateAttractMode()) == TRUE && stateAttractMode() == FALSE
+        ,
+        cancel =
+            prev(lives()) > 0 && lives() == 0
+        ,
+        submit = 
+            mission() == 5 
+            && missionStage() == MISSION[5]["BOSS"] 
+            && frameBossHealthZeroed()
+        ,
+        value = always_true(),
+        format = "FRAMES",
+        lower_is_better = true
+    )
+// #endregion Leaderboards
+
 // #region RichPresence
     // P1 • Mission 2 • Lives 3 • Used 4 Credits • 12911000
     rich_presence_conditional_display(
