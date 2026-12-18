@@ -36,7 +36,7 @@
 
     function bossHealth() => byte(0x0890)
 
-    function mission() => byte(0x178d)
+    function mission() => byte(0x1781) + 1
     function missionStage() => byte(0x1780)
         STAGE = {
             1: {
@@ -224,8 +224,10 @@
             && never(stateAttractMode() == TRUE)
             && never(lives() == 0)
             && never(stateTwoPlayerGame() == TRUE)
-            && never(mission() != STAGE[1]["BOSS"])
+            && never(mission() != 1)
+            && never(missionStage() != STAGE[1]["BOSS"])
             && never(frameMagicUsed())
+            && never(frameShotsFiredCountIncreased())
 
         triggerConditions =
             frameBossHealthZeroed()
