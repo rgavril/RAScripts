@@ -92,61 +92,87 @@
             prev(magicRemaining()) > magicRemaining()
             && buttonMagic() == TRUE
     }
+
+    function frameShotsFiredCountIncreased() {
+        return
+            shotsFiredCount() > prev(shotsFiredCount())
+    }
+
+    function frameLivesDecreased() {
+        return
+            lives() < prev(lives())
+    }
 // #endregion Frames
 
 // #region Triggers
     function triggerDeathlessMission(targetMission) {
-        requiredConditions = 
-            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
-            && dipSwitchLives() <= 3
-            && stateTwoPlayerGame() != TRUE
-
         startConditions = 
-            mission() == targetMission
-            && missionStage() == STAGE[targetMission]["STAGE"][1]
+            missionStage() == STAGE[targetMission]["STAGE"][1]
             && frameTimeInStageStarts()
 
         cancelConditions =
-            never(mission() != targetMission)
+            never(dipSwitchDifficulty() < DIFFICULTY_NORMAL)
+            && never(dipSwitchLives() > 3)
             && never(stateAttractMode() == TRUE)
             && never(lives() == 0)
-            && never(stateLifeLost() == TRUE)
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(mission() != targetMission)
+            && never(frameLivesDecreased())
 
         triggerConditions =
             missionStage() == STAGE[targetMission]["BOSS"]
             && frameBossHealthZeroed()
 
-        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function triggerMeeleeOnlyMission(targetMission) {
+        startConditions = 
+            missionStage() == STAGE[targetMission]["STAGE"][1]
+            && frameTimeInStageStarts()
+
+        cancelConditions =
+            never(dipSwitchDifficulty() < DIFFICULTY_NORMAL)
+            && never(dipSwitchLives() > 3)
+            && never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(mission() != targetMission)
+            && never(frameShotsFiredCountIncreased())
+
+        lastStageNumber = length(STAGE[targetMission]["STAGE"])
+        triggerConditions =
+            missionStage() == STAGE[targetMission]["STAGE"][lastStageNumber]
+            && frameRegularStageCleared()
+
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
 
     function trigerMagiclessMission(targetMission) {
-        requiredConditions = 
-            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
-            && dipSwitchLives() <= 3
-            && stateTwoPlayerGame() != TRUE
-
         startConditions = 
-            mission() == targetMission
-            && missionStage() == STAGE[targetMission]["STAGE"][1]
+            missionStage() == STAGE[targetMission]["STAGE"][1]
             && frameTimeInStageStarts()
 
         cancelConditions =
-            never(mission() != targetMission)
+            never(dipSwitchDifficulty() < DIFFICULTY_NORMAL)
+            && never(dipSwitchLives() > 3)
             && never(stateAttractMode() == TRUE)
             && never(lives() == 0)
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(mission() != targetMission)
             && never(frameMagicUsed())
-
-        triggerConditions =
-            missionStage() == STAGE[targetMission]["BOSS"]
-            && frameBossHealthZeroed()
 
         if (targetMission == 3) {
             triggerConditions = 
-                prev(missionStage()) == STAGE[3]["STAGE"][3]
-                && missionStage() == STAGE[3]["BOSS"]
+                missionStage() == STAGE[3]["STAGE"][3]
+                && frameRegularStageCleared()
+        } else {
+            triggerConditions =
+                missionStage() == STAGE[targetMission]["BOSS"]
+                && frameBossHealthZeroed()
         }
 
-        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
 
     function triggerClearMission(targetMission) {
@@ -164,23 +190,13 @@
             stateAttractMode() != TRUE
             && magicRemaining() > 0
             && (
-                (
-                    missionStage() < 0x04
-                    && frameRegularStageCleared()
-                ) || (
-                    missionStage() == 0x04
-                    && frameBossHealthZeroed()
-                )
+                ( missionStage() < 0x04 && frameRegularStageCleared() ) 
+                ||
+                ( missionStage() == 0x04 && frameBossHealthZeroed() )
             )
     }
 
     function triggerMeleeBonus() {
-        requiredConditions = 
-            //dipSwitchDifficulty() >= DIFFICULTY_NORMAL
-            //&& dipSwitchLives() <= 3
-            // && stateTwoPlayerGame() != TRUE
-            stateTwoPlayerGame() != TRUE
-
         startConditions = 
             missionStage() < 0x04
             && frameTimeInStageStarts()
@@ -188,36 +204,33 @@
         cancelConditions =
             never(stateAttractMode() == TRUE)
             && never(lives() == 0)
-            && never(shotsFiredCount() > prev(shotsFiredCount()))
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(frameShotsFiredCountIncreased())
 
         triggerConditions =
             prev(stateNonBossStageClear()) != TRUE
             && stateNonBossStageClear() == TRUE
 
-        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
 
     function triggerBoss1MeleeOnly() {
-        requiredConditions = 
-            dipSwitchDifficulty() >= DIFFICULTY_NORMAL
-            && dipSwitchLives() <= 3
-            && stateTwoPlayerGame() != TRUE
-
-        startConditions = 
-            missionStage() == STAGE[1]["BOSS"]
-            && frameTimeInStageStarts()
+        startConditions =
+            frameTimeInStageStarts()
 
         cancelConditions =
-            never(stateAttractMode() == TRUE)
+            never(dipSwitchDifficulty() < DIFFICULTY_NORMAL)
+            && never(dipSwitchLives() > 3)
+            && never(stateAttractMode() == TRUE)
             && never(lives() == 0)
-            && never(missionStage() != STAGE[1]["BOSS"])
-            && never(shotsFiredCount() > prev(shotsFiredCount()))
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(mission() != STAGE[1]["BOSS"])
+            && never(frameMagicUsed())
 
         triggerConditions =
-            prev(bossHealth()) > 0
-            && bossHealth() == 0
+            frameBossHealthZeroed()
 
-        return requiredConditions && once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
 // #endregion Triggers
 
@@ -249,7 +262,7 @@
             points = 25
         )
 
-    // Deathless Stage Clear
+    // Deathless Mission Clear
         achievement( id = 214673, trigger = triggerDeathlessMission(1),
             title = "Mission 1 Deathless",
             description = "Complete Mission 1 without losing a life (Normal+, Lives <=3)",
@@ -275,7 +288,7 @@
             description = "Complete Mission 5 without losing a life (Normal+, Lives <=3)",
             points = 25
         )
-    // Magicless Stage Clear
+    // Magicless Mission Clear
         achievement( id = 214674, trigger = trigerMagiclessMission(1),
             title = "Mission 1 Magicless",
             description = "Complete Mission 1 without using magic (Normal+, Lives <=3)",
@@ -299,6 +312,32 @@
         achievement( id = 214686, trigger = trigerMagiclessMission(5),
             title = "Mission 5 Magicless",
             description = "Complete Mission 5 without using magic (Normal+, Lives <=3)",
+            points = 25
+        )
+    // Melee Mission Clear
+        achievement( id = 214675, trigger = triggerMeeleeOnlyMission(1),
+            title = "Mission 1 Melee Only",
+            description = "Reach the boss of Mission 1 using only melee attacks and magic (Normal+, Lives <= 3)",
+            points = 10
+        )
+        achievement( id = 214678, trigger = triggerMeeleeOnlyMission(2),
+            title = "Mission 2 Melee Only",
+            description = "Reach the boss of Mission 2 using only melee attacks and magic (Normal+, Lives <= 3)",
+            points = 10
+        )
+        achievement( id = 214681, trigger = triggerMeeleeOnlyMission(3),
+            title = "Mission 3 Melee Only",
+            description = "Reach the boss of Mission 3 using only melee attacks and magic (Normal+, Lives <= 3)",
+            points = 10
+        )
+        achievement( id = 214684, trigger = triggerMeeleeOnlyMission(4),
+            title = "Mission 4 Melee Only",
+            description = "Reach the boss of Mission 4 using only melee attacks and magic (Normal+, Lives <= 3)",
+            points = 25
+        )
+        achievement( id = 214687, trigger = triggerMeeleeOnlyMission(5),
+            title = "Mission 5 Melee Only",
+            description = "Reach the boss of Mission 5 using only melee attacks and magic (Normal+, Lives <= 3)",
             points = 25
         )
     // Limit Attack Stage Clears
