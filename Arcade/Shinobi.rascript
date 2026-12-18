@@ -5,6 +5,9 @@
     TRUE = 0x01
     FALSE = 0x00
 
+    function dipSwitchEnemySpeed() => bit6(0x301a)
+        ENEMY_SPEED_FAST = 0
+        ENEMY_SPEED_SLOW = 1
     function dipSwitchLives() => byte(0x3018)
     function dipSwitchDifficulty() => byte(0x302f)
         DIFFICULTY_EASY = 0x01
@@ -16,8 +19,11 @@
     function creditsUsed() => byte(0x175a)
     function magicRemaining() => byte(0x1779)
     function lives() => byte(0x1751)
-    function score() => bcd(word(0x1740)) * 10000 + bcd(word(0x1742))
+    function scoreXXXX0000() => word(0x1740)
+    function score0000XXXX() => word(0x1742)
+    function scoreBCD() => bcd(word(0x1740)) * 10000 + bcd(word(0x1742))
     function shotsFiredCount() => byte(0x0308f)
+    function bonusNinjaKilled() => byte(0x1769)
 
     // From Game State
     function stateAttractMode() => bit0(0x3027)
@@ -38,7 +44,7 @@
 
     function mission() => byte(0x1781) + 1
     function missionStage() => byte(0x1780)
-        STAGE = {
+        MISSION = {
             1: {
                 "STAGE" : {1: 0x00, 2: 0x03 },
                 "BOSS"  : 0x04,
@@ -107,7 +113,7 @@
 // #region Triggers
     function triggerDeathlessMission(targetMission) {
         startConditions = 
-            missionStage() == STAGE[targetMission]["STAGE"][1]
+            missionStage() == MISSION[targetMission]["STAGE"][1]
             && frameTimeInStageStarts()
 
         cancelConditions =
@@ -120,7 +126,7 @@
             && never(frameLivesDecreased())
 
         triggerConditions =
-            missionStage() == STAGE[targetMission]["BOSS"]
+            missionStage() == MISSION[targetMission]["BOSS"]
             && frameBossHealthZeroed()
 
         return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
@@ -128,7 +134,7 @@
 
     function triggerMeeleeOnlyMission(targetMission) {
         startConditions = 
-            missionStage() == STAGE[targetMission]["STAGE"][1]
+            missionStage() == MISSION[targetMission]["STAGE"][1]
             && frameTimeInStageStarts()
 
         cancelConditions =
@@ -140,9 +146,9 @@
             && never(mission() != targetMission)
             && never(frameShotsFiredCountIncreased())
 
-        lastStageNumber = length(STAGE[targetMission]["STAGE"])
+        lastStageNumber = length(MISSION[targetMission]["STAGE"])
         triggerConditions =
-            missionStage() == STAGE[targetMission]["STAGE"][lastStageNumber]
+            missionStage() == MISSION[targetMission]["STAGE"][lastStageNumber]
             && frameRegularStageCleared()
 
         return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
@@ -150,7 +156,7 @@
 
     function trigerMagiclessMission(targetMission) {
         startConditions = 
-            missionStage() == STAGE[targetMission]["STAGE"][1]
+            missionStage() == MISSION[targetMission]["STAGE"][1]
             && frameTimeInStageStarts()
 
         cancelConditions =
@@ -164,11 +170,11 @@
 
         if (targetMission == 3) {
             triggerConditions = 
-                missionStage() == STAGE[3]["STAGE"][3]
+                missionStage() == MISSION[3]["STAGE"][3]
                 && frameRegularStageCleared()
         } else {
             triggerConditions =
-                missionStage() == STAGE[targetMission]["BOSS"]
+                missionStage() == MISSION[targetMission]["BOSS"]
                 && frameBossHealthZeroed()
         }
 
@@ -181,7 +187,7 @@
             && dipSwitchLives() <= 3
             && stateAttractMode() != TRUE
             && mission() == targetMission
-            && missionStage() == STAGE[targetMission]["BOSS"]
+            && missionStage() == MISSION[targetMission]["BOSS"]
             && frameBossHealthZeroed()
     }
 
@@ -225,12 +231,55 @@
             && never(lives() == 0)
             && never(stateTwoPlayerGame() == TRUE)
             && never(mission() != 1)
-            && never(missionStage() != STAGE[1]["BOSS"])
+            && never(missionStage() != MISSION[1]["BOSS"])
             && never(frameMagicUsed())
             && never(frameShotsFiredCountIncreased())
 
         triggerConditions =
             frameBossHealthZeroed()
+
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function triggerPerfectBonusStage() {
+        return
+            stateAttractMode() != TRUE
+            && missionStage() == 0x05
+            && prev(bonusNinjaKilled()) != 0xff
+            && bonusNinjaKilled() == 0xff
+    }
+
+    function triggerScore100K() {
+        return
+            stateAttractMode() != TRUE
+            && dipSwitchDifficulty() >= DIFFICULTY_NORMAL
+            && creditsUsed() == 1
+            && prev(scoreXXXX0000()) < 0x0010
+            && scoreXXXX0000() >= 0x0010
+    }
+
+    function trigger1CC(minDiffculty, maxLives, enemySpeed) {
+        startConditions = 
+            mission() == 1
+            && missionStage() == MISSION[1]["STAGE"][1]
+            && frameTimeInStageStarts()
+
+        cancelConditions =
+            never(dipSwitchDifficulty() < minDiffculty)
+            && never(dipSwitchLives() > maxLives)
+            && never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(creditsUsed() > 1)
+
+        if (enemySpeed == ENEMY_SPEED_FAST) {
+            cancelConditions = cancelConditions 
+                && never(dipSwitchEnemySpeed() != ENEMY_SPEED_FAST)
+        }
+
+        triggerConditions =
+            missionStage() == MISSION[5]["BOSS"]
+            && frameBossHealthZeroed()
 
         return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
     }
@@ -358,7 +407,28 @@
             description = "Defeat Ken-Oh using only melee attacks (Normal+, Lives <=3",
             points = 10
         )
-
+    // Other
+        achievement( id = 214688, trigger = triggerPerfectBonusStage(),
+            title = "Perfect Bonus Stage",
+            description = "Hit every ninja during a bonus stage and earn an extra life",
+            points = 10
+        )
+        achievement( id = 214689, trigger = triggerScore100K(),
+            title = "Score 100,000",
+            description = "Score 100,000 points for an extra life (No continues, Normal+)",
+            points = 10
+        )
+    // One Credit Clears
+        achievement( id = 214664, trigger = trigger1CC(DIFFICULTY_NORMAL, 3, ENEMY_SPEED_SLOW),
+            title = "1 Credit Completion",
+            description = "Beat the entire game without using a continue (Normal+, Lives <=3)",
+            points = 25
+        )
+        achievement( id = 214665, trigger = trigger1CC(DIFFICULTY_HARDEST, 2, ENEMY_SPEED_FAST),
+            title = "1 Credit Completion Hardest",
+            description = "Beat the entire game without using a continue (Hardest, Lives = 2, Enemy Bullets = Fast)",
+            points = 50
+        )
 // #endregion Achievements
 
 // #region RichPresence
@@ -369,7 +439,7 @@
         rich_presence_value("Mission", mission()),
         rich_presence_value("Lives", lives()-1),
         rich_presence_value("Credits", creditsUsed()),
-        rich_presence_macro("Score", score())
+        rich_presence_macro("Score", scoreBCD())
     )
 
     rich_presence_display("In Attract Mode")
