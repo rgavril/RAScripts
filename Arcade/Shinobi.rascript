@@ -85,6 +85,7 @@
         return
             prev(bossHealth()) > 0
             && bossHealth() == 0
+            && timeInStageSeconds() > 0
     }
 
     function frameRegularStageCleared() {
@@ -234,6 +235,26 @@
             && never(missionStage() != MISSION[1]["BOSS"])
             && never(frameMagicUsed())
             && never(frameShotsFiredCountIncreased())
+
+        triggerConditions =
+            frameBossHealthZeroed()
+
+        return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
+    }
+
+    function triggerBoss3FristTry() {
+        startConditions =
+            prev(missionStage()) == MISSION[3]["STAGE"][3]
+            && missionStage() == MISSION[3]["BOSS"]
+
+        cancelConditions =
+            never(dipSwitchDifficulty() < DIFFICULTY_NORMAL)
+            && never(stateAttractMode() == TRUE)
+            && never(lives() == 0)
+            && never(stateTwoPlayerGame() == TRUE)
+            && never(mission() != 3)
+            && never(missionStage() != MISSION[3]["BOSS"])
+            && never(frameLivesDecreased())
 
         triggerConditions =
             frameBossHealthZeroed()
@@ -405,6 +426,11 @@
         achievement( id = 214668, trigger = triggerBoss1MeleeOnly(),
             title = "Defeat Ken-Oh Melee Only",
             description = "Defeat Ken-Oh using only melee attacks (Normal+, Lives <=3",
+            points = 10
+        )
+        achievement( id = 214671, trigger = triggerBoss3FristTry(),
+            title = "Defeat Mandara Deathless",
+            description = "Use magic to survive Mandara's onslaught and defeat the boss on your first attempt (Normal+)",
             points = 10
         )
     // Other
