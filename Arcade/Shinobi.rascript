@@ -310,106 +310,106 @@
     // Progression Achievements
         achievement( id = 214667, trigger = triggerClearMission(1), type="progression",
             title = "Defeat Ken-Oh",
-            description = "Complete Mission One (Normal+, Lives <=3)",
+            description = "Complete Mission 1 on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214666, trigger = triggerClearMission(2), type="progression",
             title = "Defeat Black Turtle",
-            description = "Complete Mission Two (Normal+, Lives <=3)",
+            description = "Complete Mission 2 on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214670, trigger = triggerClearMission(3), type="progression",
             title = "Defeat Mandara",
-            description = "Complete Mission Three (Normal+, Lives <=3)",
+            description = "Complete Mission 3 on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214669, trigger = triggerClearMission(4), type="progression",
             title = "Defeat Lobster",
-            description = "Complete Mission Four (Normal+, Lives <=3)",
+            description = "Complete Mission 4 on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214672, trigger = triggerClearMission(5), type="win_condition",
             title = "Defeat Masked Ninja",
-            description = "Defeat the enemy ninja boss and bring down the terrorist organization! (Normal+, Lives <=3)",
+            description = "Complete Mission 5 and finish the game on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
 
     // Deathless Mission Clear
         achievement( id = 214673, trigger = triggerDeathlessMission(1),
             title = "Mission 1 Deathless",
-            description = "Complete Mission 1 without losing a life (Normal+, Lives <=3)",
+            description = "Complete Mission 1 without losing a life on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214676, trigger = triggerDeathlessMission(2),
             title = "Mission 2 Deathless",
-            description = "Complete Mission 2 without losing a life (Normal+, Lives <=3)",
+            description = "Complete Mission 2 without losing a life on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214679, trigger = triggerDeathlessMission(3),
             title = "Mission 3 Deathless",
-            description = "Complete Mission 3 without losing a life (Normal+, Lives <=3)",
+            description = "Complete Mission 3 without losing a life on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214682, trigger = triggerDeathlessMission(4),
             title = "Mission 4 Deathless",
-            description = "Complete Mission 4 without losing a life (Normal+, Lives <=3)",
+            description = "Complete Mission 4 without losing a life on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214685, trigger = triggerDeathlessMission(5),
             title = "Mission 5 Deathless",
-            description = "Complete Mission 5 without losing a life (Normal+, Lives <=3)",
+            description = "Complete Mission 5 without losing a life on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
     // Magicless Mission Clear
         achievement( id = 214674, trigger = trigerMagiclessMission(1),
             title = "Mission 1 Magicless",
-            description = "Complete Mission 1 without using magic (Normal+, Lives <=3)",
+            description = "Complete Mission 1 without using Magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214677, trigger = trigerMagiclessMission(2),
             title = "Mission 2 Magicless",
-            description = "Complete Mission 2 without using magic (Normal+, Lives <=3)",
+            description = "Complete Mission 2 without using Magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 5
         )
         achievement( id = 214680, trigger = trigerMagiclessMission(3),
             title = "Mission 3 Magicless",
-            description = "Reach the boss of Mission 3 without using magic (Normal+, Lives <=3)",
+            description = "Reach the Boss of Mission 3 without using Magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214683, trigger = trigerMagiclessMission(4),
             title = "Mission 4 Magicless",
-            description = "Complete Mission 4 without using magic (Normal+, Lives <=3)",
+            description = "Complete Mission 4 without using Magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214686, trigger = trigerMagiclessMission(5),
             title = "Mission 5 Magicless",
-            description = "Complete Mission 5 without using magic (Normal+, Lives <=3)",
+            description = "Complete Mission 5 without using Magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
     // Melee Mission Clear
         achievement( id = 214675, trigger = triggerMeeleeOnlyMission(1),
             title = "Mission 1 Melee Only",
-            description = "Reach the boss of Mission 1 using only melee attacks and magic (Normal+, Lives <= 3)",
+            description = "Reach the boss of Mission 1 using only melee attacks and magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214678, trigger = triggerMeeleeOnlyMission(2),
             title = "Mission 2 Melee Only",
-            description = "Reach the boss of Mission 2 using only melee attacks and magic (Normal+, Lives <= 3)",
+            description = "Reach the boss of Mission 2 using only melee attacks and magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214681, trigger = triggerMeeleeOnlyMission(3),
             title = "Mission 3 Melee Only",
-            description = "Reach the boss of Mission 3 using only melee attacks and magic (Normal+, Lives <= 3)",
+            description = "Reach the boss of Mission 3 using only melee attacks and magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214684, trigger = triggerMeeleeOnlyMission(4),
             title = "Mission 4 Melee Only",
-            description = "Reach the boss of Mission 4 using only melee attacks and magic (Normal+, Lives <= 3)",
+            description = "Reach the boss of Mission 4 using only melee attacks and magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
         achievement( id = 214687, trigger = triggerMeeleeOnlyMission(5),
             title = "Mission 5 Melee Only",
-            description = "Reach the boss of Mission 5 using only melee attacks and magic (Normal+, Lives <= 3)",
+            description = "Reach the boss of Mission 5 using only melee attacks and magic on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
     // Limit Attack Stage Clears
@@ -425,12 +425,12 @@
         )
         achievement( id = 214668, trigger = triggerBoss1MeleeOnly(),
             title = "Defeat Ken-Oh Melee Only",
-            description = "Defeat Ken-Oh using only melee attacks (Normal+, Lives <=3",
+            description = "Defeat Ken-Oh using only melee attacks on Normal Difficulty or higher with 3 or fewer Lives",
             points = 10
         )
         achievement( id = 214671, trigger = triggerBoss3FristTry(),
             title = "Defeat Mandara Deathless",
-            description = "Use magic to survive Mandara's onslaught and defeat the boss on your first attempt (Normal+)",
+            description = "Defeat Mandara on your first time entering the boss room on Normal Difficulty or higher",
             points = 10
         )
     // Other
@@ -441,28 +441,28 @@
         )
         achievement( id = 214689, trigger = triggerScore100K(),
             title = "Score 100,000",
-            description = "Score 100,000 points for an extra life (No continues, Normal+)",
+            description = "Score 100,000 points on your very First Credit on Normal Difficulty or higher",
             points = 10
         )
     // One Credit Clears
         achievement( id = 214664, trigger = trigger1CC(DIFFICULTY_NORMAL, 3, ENEMY_SPEED_SLOW),
             title = "1 Credit Completion",
-            description = "Beat the entire game without using a continue (Normal+, Lives <=3)",
+            description = "Beat the game without using a continue on Normal Difficulty or higher with 3 or fewer Lives",
             points = 25
         )
         achievement( id = 214665, trigger = trigger1CC(DIFFICULTY_HARDEST, 2, ENEMY_SPEED_FAST),
             title = "1 Credit Completion Hardest",
-            description = "Beat the entire game without using a continue (Hardest, Lives = 2, Enemy Bullets = Fast)",
+            description = "Beat the game without using a continue on Hardest difficulty with 2 Lives and Fast Enemy Bullets",
             points = 50
         )
 // #endregion Achievements
 
 // #region Leaderboards
-    // High Score (Default, 1P Only)
+    // High Score Default Settings
     leaderboard(
         id = 33751,
-        title = "High Score (Default, 1P Only)",
-        description = "Get the highest score on your first credit on default settings (Normal Difficulty, 3 Lives, Slow Bullet Speed)",
+        title = "High Score Default Settings",
+        description = "Get the highest score on your First Credit on Normal Difficulty, 3 Lives, and Slow Bullet Speed",
         start = 
             stateAttractMode() == FALSE
             && dipSwitchDifficulty() == DIFFICULTY_NORMAL
@@ -482,11 +482,11 @@
         format = "SCORE"
     )
 
-    // High Score (Hardest, 1P Only)
+    // High Score Hardest Settings
     leaderboard(
         id = 33752,
-        title = "High Score (Hardest, 1P Only)",
-        description = "Get the highest score on your first credit on hardest settings (Hardest Difficulty, 2 Lives, Fast Bullet Speed)",
+        title = "High Score Hardest Settings",
+        description = "Get the highest score on your First Credit on Hardest Difficulty, 2 Lives, and Fast Bullet Speed",
         start = 
             stateAttractMode() == FALSE
             && dipSwitchDifficulty() == DIFFICULTY_HARDEST
@@ -506,11 +506,11 @@
         format = "SCORE"
     )
 
-    // Time Attack (Default, 1P Only)
+    // Time Attack Default Settings
     leaderboard(
         id = 33753,
-        title = "Time Attack (Default, 1P Only)",
-        description = "Complete the game in the fastest time (Normal Difficulty, 3 Lives, Slow Bullet Speed, Continues OK)",
+        title = "Time Attack Default Settings",
+        description = "Complete the game in the fastest time on Normal Difficulty with 3 Lives, and Slow Bullet Speed",
         start = 
             dipSwitchDifficulty() == DIFFICULTY_NORMAL
             && dipSwitchLives() == 3
@@ -533,11 +533,11 @@
         lower_is_better = true
     )
 
-    // Time Attack (Hardest, 1P Only)
+    // Time Attack Hardest
     leaderboard(
         id = 33754,
-        title = "Time Attack (Hardest, 1P Only)",
-        description = "Complete the game in the fastest time (Hardest Difficulty, 2 Lives, Fast Bullet Speed, Continues OK)",
+        title = "Time Attack Hardest",
+        description = "Complete the game in the fastest time on Hardest Difficulty with 2 Lives, and Fast Bullet Speed",
         start = 
             dipSwitchDifficulty() == DIFFICULTY_HARDEST
             && dipSwitchLives() == 2
