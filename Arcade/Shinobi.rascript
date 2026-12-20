@@ -299,7 +299,8 @@
         }
 
         triggerConditions =
-            missionStage() == MISSION[5]["BOSS"]
+            mission() == 5
+            && missionStage() == MISSION[5]["BOSS"]
             && frameBossHealthZeroed()
 
         return once(startConditions) && cancelConditions && trigger_when(triggerConditions)
