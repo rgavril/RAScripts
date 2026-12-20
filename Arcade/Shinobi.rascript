@@ -461,7 +461,7 @@
     // High Score Default Settings
     leaderboard(
         id = 33751,
-        title = "High Score Default Settings",
+        title = "High Score Arcade",
         description = "Get the highest score on your First Credit on Normal Difficulty, 3 Lives, and Slow Bullet Speed",
         start = 
             stateAttractMode() == FALSE
@@ -485,7 +485,7 @@
     // High Score Hardest Settings
     leaderboard(
         id = 33752,
-        title = "High Score Hardest Settings",
+        title = "High Score Hardest",
         description = "Get the highest score on your First Credit on Hardest Difficulty, 2 Lives, and Fast Bullet Speed",
         start = 
             stateAttractMode() == FALSE
@@ -509,7 +509,7 @@
     // Time Attack Default Settings
     leaderboard(
         id = 33753,
-        title = "Time Attack Default Settings",
+        title = "Time Attack Arcade",
         description = "Complete the game in the fastest time on Normal Difficulty with 3 Lives, and Slow Bullet Speed",
         start = 
             dipSwitchDifficulty() == DIFFICULTY_NORMAL
@@ -562,7 +562,15 @@
 // #endregion Leaderboards
 
 // #region RichPresence
-    // P1 • Mission 2 • Lives 3 • Used 4 Credits • 12911000
+    rich_presence_conditional_display(
+        stateAttractMode() == FALSE && lives() == 0,
+        "Mission {0} • Game Over • Used {2} Credits  • Score {3}",
+        rich_presence_value("Mission", mission()),
+        rich_presence_value("Lives", lives()-1),
+        rich_presence_value("Credits", creditsUsed()),
+        rich_presence_macro("Score", scoreBCD())
+    )
+    // Mission 2 • Lives 3 • Used 4 Credits • 12911000
     rich_presence_conditional_display(
         stateAttractMode() == FALSE,
         "Mission {0} • Lives {1} • Used {2} Credits  • Score {3}",
