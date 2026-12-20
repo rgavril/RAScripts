@@ -67,6 +67,14 @@
         + byte(0x0046)*1000 - bit7(0x0046) * 0xf2 * 1000
         + byte(0x0047)*10000 - bit7(0x0047) * 0xf2 * 10000
         + byte(0x0048)*100000 - bit7(0x0048) * 0xf2 * 100000
+    function objectType(i) => byte(0x052c + i)
+    function objectActive(i) => byte(0x0514 + i)
+    function objectVariant(i) => byte(0x04e4 + i)
+    function objectSubVariant(i) => byte(0x04fc + i)
+    function objectXPosition(i) => byte(0x049c + i) * 0xff + byte(0x0484 + i)
+    function objectYPosition(i) => byte(0x04cc + i) * 0xff + byte(0x04b4 + i)
+    function playerXPosition() => byte(0x0498)*0xff + byte(0x0480)
+    function playerYPosition() => byte(0x04c9)*0xff + byte(0x04b0)
 // #endregion Memory Locations
 
 // #region Helpers
@@ -182,6 +190,29 @@
 
             && disableAllPasswords()
     }
+
+    function triggerCollectCrusher() {
+        return
+            gameState() == GAME_STATE_GAMEPLAY
+            && any_of(range(0, 19), index =>
+                // Object disappeared
+                prev(objectActive(index)) != 0x00 && objectActive(index) == 0x00
+
+                // Object is a crusher
+                && (
+                    // Crusher Variant 1
+                    (objectType(index) == 0x24 && objectVariant(index) == 1 && objectSubVariant(index) == 0)
+                    ||
+                    // Crusher Variant 2
+                    (objectType(index) == 0x68 && objectVariant(index) == 3 && objectSubVariant(index) == 0)
+                )
+                // Object is near player
+                && prev(objectXPosition(index)) > prev(playerXPosition()) - 32
+                && prev(objectXPosition(index)) < prev(playerXPosition()) + 32
+                && prev(objectYPosition(index)) > prev(playerYPosition()) - 32
+                && prev(objectYPosition(index)) < prev(playerYPosition()) + 32
+            )
+    }
 // #endregion Triggers
 
 // #region Achievements
@@ -278,6 +309,11 @@
         achievement(id = 34270, trigger = triggerCollectPowerBeam(),
             title = "Gravity Gunner",
             description = "Collect the Power Beam",
+            points = 5
+        )
+        achievement(id = 34269, trigger = triggerCollectCrusher(),
+            title = "Out in a Flash",
+            description = "Collect the Crusher",
             points = 5
         )
 
