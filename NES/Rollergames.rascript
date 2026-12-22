@@ -3,6 +3,10 @@
 
 // #region Memory Locations
     function lives() => byte(0x0032)
+    function team() => byte(0x0035)
+        TEAM_TBIRD = 0x00
+        TEAM_HOT_FLASH = 0x01
+        TEAM_ROCKERS = 0x02
     function score() => 
         low4(0x007e5)*100 + high4(0x007e5)*1000 +
         low4(0x007e6)*10000 + high4(0x007e6)*100000 +
@@ -20,7 +24,7 @@
         STAGE_6_2 = 0x09
         STAGE_6_3 = 0x0a
         STAGE_6_4 = 0x0b
-        STAGE_6_BOSS = 0x0c
+        STAGE_ENDING = 0x0c
     function gameState() => byte(0x0018)
         GAME_STATE_BOOT = 0x00
         GAME_STATE_MAIN_MENU = 0x01
@@ -48,6 +52,25 @@
             lives() >= 0
             && prev(score()) < targetScore
             && score() >= targetScore
+    }
+
+    function triggerTeamClear(teamId) {
+        startConditions = 
+            stage() == STAGE_1_1 &&
+            prev(gameState()) != GAME_STATE_GAMEPLAY_NORMAL &&
+            gameState() == GAME_STATE_GAMEPLAY_NORMAL
+
+        cancelConditions = 
+            never(gameState() == GAME_STATE_GAMEPLAY_NORMAL && team() != teamId)
+            && never(gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL && team() != teamId)
+            && never(gameState() == GAME_STATE_GAMEPLAY_FIGHTING && team() != teamId)
+
+        targetConditions =
+            stage() == STAGE_6_4
+            && prev(gameState()) != GAME_STATE_STAGE_COMPLETED
+            && gameState() == GAME_STATE_STAGE_COMPLETED
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
 // #endregion Triggers
 
@@ -83,7 +106,7 @@
             points = 10,
             type = "progression"
         )
-        achievement(id = 29877, trigger = triggerClearStage(STAGE_6_BOSS),
+        achievement(id = 29877, trigger = triggerClearStage(STAGE_6_4),
             title = "Roller Skating Heroes",
             description = "Complete the game",
             points = 25,
@@ -94,6 +117,23 @@
         achievement(id = 29878, trigger = triggerScore(100000),
             title = "Skating Parvemue",
             description = "Score at least 100000 points",
+            points = 10
+        )
+
+    // Team Game Clears
+        achievement(id = 29879, trigger = triggerTeamClear(TEAM_TBIRD),
+            title = "The IceBox",
+            description = "Walktrough the game choosing T-Birds for every stage",
+            points = 10
+        )
+        achievement(id = 29880, trigger = triggerTeamClear(TEAM_HOT_FLASH),
+            title = "The Rolling Thunder",
+            description = "Walktrough the game choosing Hot Flash for every stage",
+            points = 10
+        )
+        achievement(id = 29881, trigger = triggerTeamClear(TEAM_HOT_FLASH),
+            title = "The California Kid",
+            description = "Walktrough the game choosing Rockers for every stage",
             points = 10
         )
 // #endregion Achievements
