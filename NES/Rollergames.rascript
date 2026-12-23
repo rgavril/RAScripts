@@ -3,10 +3,12 @@
 
 // #region Memory Locations
     function lives() => byte(0x0032)
+    function health() => byte(0x04ce)
     function team() => byte(0x0035)
         TEAM_TBIRD = 0x00
         TEAM_HOT_FLASH = 0x01
         TEAM_ROCKERS = 0x02
+    function specialAttacksLeft() => byte(0x0094)
     function score() => 
         low4(0x007e5)*100 + high4(0x007e5)*1000 +
         low4(0x007e6)*10000 + high4(0x007e6)*100000 +
@@ -29,7 +31,7 @@
         GAME_STATE_BOOT = 0x00
         GAME_STATE_MAIN_MENU = 0x01
         GAME_STATE_GAME_START = 0x03
-        GAME_STATE_SUBSTAGE_START = 0x04
+        GAME_STATE_STAGE_START = 0x04
         GAME_STATE_GAMEPLAY_NORMAL = 0x05
         GAME_STATE_GAMEPLAY_FIGHTING = 0x06
         GAME_STATE_GAMEPLAY_AUTOSCROLL = 0x07
@@ -54,7 +56,7 @@
             && score() >= targetScore
     }
 
-    function triggerTeamClear(teamId) {
+    function triggerGameTeam(teamId) {
         startConditions = 
             stage() == STAGE_1_1 &&
             prev(gameState()) != GAME_STATE_GAMEPLAY_NORMAL &&
@@ -69,6 +71,74 @@
             stage() == STAGE_6_4
             && prev(gameState()) != GAME_STATE_STAGE_COMPLETED
             && gameState() == GAME_STATE_STAGE_COMPLETED
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerGameNoSpecial() {
+        startConditions = 
+            stage() == STAGE_1_1 &&
+            prev(gameState()) != GAME_STATE_GAMEPLAY_NORMAL &&
+            gameState() == GAME_STATE_GAMEPLAY_NORMAL
+
+        cancelConditions = 
+            never(
+                gameState() == GAME_STATE_GAMEPLAY_FIGHTING
+                && specialAttacksLeft() != 3
+            )
+
+        targetConditions =
+            stage() == STAGE_6_4
+            && prev(gameState()) != GAME_STATE_STAGE_COMPLETED
+            && gameState() == GAME_STATE_STAGE_COMPLETED
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessSkating(stageId) {
+        startConditions =
+            prev(gameState()) == GAME_STATE_STAGE_START
+            && (
+                gameState() == GAME_STATE_GAMEPLAY_NORMAL ||
+                gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
+            )
+
+        cancelConditions =
+            never(
+                stage() != stageId
+                && prev(stage()) != stageId
+            )
+            && never(
+                prev(health()) > health() 
+                && (
+                    gameState() == GAME_STATE_GAMEPLAY_NORMAL
+                    ||
+                    gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
+                )
+            )
+
+        targetConditions =
+            prev(stage()) == stageId
+            && stage() == stageId + 1
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDeathlessStages(startStageId, endStageId) {
+        startConditions =
+            stage() == startStageId
+            && prev(gameState()) == GAME_STATE_STAGE_START
+                && (
+                    gameState() == GAME_STATE_GAMEPLAY_NORMAL ||
+                    gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
+                )
+        
+        cancelConditions = 
+            never(gameState() == GAME_STATE_LIFE_LOST)
+
+        targetConditions =
+            prev(stage()) == endStageId
+            && stage() == endStageId + 1
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
@@ -121,19 +191,101 @@
         )
 
     // Team Game Clears
-        achievement(id = 29879, trigger = triggerTeamClear(TEAM_TBIRD),
+        achievement(id = 29879, trigger = triggerGameTeam(TEAM_TBIRD),
             title = "The IceBox",
             description = "Walktrough the game choosing T-Birds for every stage",
             points = 10
         )
-        achievement(id = 29880, trigger = triggerTeamClear(TEAM_HOT_FLASH),
+        achievement(id = 29880, trigger = triggerGameTeam(TEAM_HOT_FLASH),
             title = "The Rolling Thunder",
             description = "Walktrough the game choosing Hot Flash for every stage",
             points = 10
         )
-        achievement(id = 29881, trigger = triggerTeamClear(TEAM_HOT_FLASH),
+        achievement(id = 29881, trigger = triggerGameTeam(TEAM_HOT_FLASH),
             title = "The California Kid",
             description = "Walktrough the game choosing Rockers for every stage",
             points = 10
+        )
+    
+    // No Special Attack Game Clear
+        achievement(id = 29882, trigger = triggerGameNoSpecial(),
+            title = "No Tricks Are Allowed",
+            description = "Complete the game without using the special attacks",
+            points = 25
+        )
+
+    // Damageless Bosses ?
+        // achievement(id = 29883, trigger = triggerStageDamageless(STAGE_1_2),
+        //     title = "Bad Attitude",
+        //     description = "Defeat the main force of Bad Attitude gang without being damaged",
+        //     points = 10
+        // )
+
+    // Damageless Skating Stages
+        achievement(id = 29889, trigger = triggerDamagelessSkating(STAGE_1_1),
+            title = "Flawless Skating 1-1",
+            description = "Run through Stage 1-1 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29890, trigger = triggerDamagelessSkating(STAGE_1_2),
+            title = "Flawless Skating 1-2",
+            description = "Run through Stage 1-2 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29891, trigger = triggerDamagelessSkating(STAGE_3_1),
+            title = "Flawless Skating 3-1",
+            description = "Run through Stage 3-1 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29892, trigger = triggerDamagelessSkating(STAGE_3_2),
+            title = "Flawless Skating 3-2",
+            description = "Run through Stage 3-2 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29893, trigger = triggerDamagelessSkating(STAGE_5_1),
+            title = "Flawless Skating 5-1",
+            description = "Run through Stage 5-1 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29894, trigger = triggerDamagelessSkating(STAGE_5_2),
+            title = "Flawless Skating 5-2",
+            description = "Run through Stage 5-2 without being damaged (fights excluded).",
+            points = 10
+        )
+        achievement(id = 29895, trigger = triggerDamagelessSkating(STAGE_6_1),
+            title = "Flawless Skating 6-1",
+            description = "Run through Stage 6-1 without being damaged (fights excluded).",
+            points = 25
+        )
+        achievement(id = 29896, trigger = triggerDamagelessSkating(STAGE_6_2),
+            title = "Flawless Skating 6-2",
+            description = "Run through Stage 6-2 without being damaged (fights excluded).",
+            points = 25
+        )
+        achievement(id = 29899, trigger = triggerDamagelessSkating(STAGE_6_3),
+            title = "Flawless Skating 6-3",
+            description = "Reach the exit on Stage 6-3 without being damaged",
+            points = 25
+        )
+    // Deathless Stages
+        achievement(id = 32080, trigger = triggerDeathlessStages(STAGE_1_1, STAGE_1_2),
+            title = "Attitude Tamed",
+            description = "Finish Stage 1 without losing a life",
+            points = 10
+        )
+        achievement(id = 32081, trigger = triggerDeathlessStages(STAGE_3_1, STAGE_3_2),
+            title = "Mania Suppressed",
+            description = "Finish Stage 3 without losing a life",
+            points = 10
+        )
+        achievement(id = 32082, trigger = triggerDeathlessStages(STAGE_5_1, STAGE_5_2),
+            title = "Violation Interrupted",
+            description = "Finish Stage 5 without losing a life",
+            points = 25
+        )
+        achievement(id = 29901, trigger = triggerDeathlessStages(STAGE_6_1, STAGE_6_4),
+            title = "The Action Is Real Not Only From TV",
+            description = "Finish Stage 6 without losing a life",
+            points = 25
         )
 // #endregion Achievements
