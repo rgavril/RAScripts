@@ -407,3 +407,18 @@
 
     rich_presence_display("In Main Menu")
 // #endregion Rich Presence
+
+// #region Leaderboard
+    leaderboard(
+        title = "High Score",
+        description = "Get the highest score possible",
+        start = 
+            lives() == 1
+            && prev(gameState()) != GAME_STATE_LIFE_LOST
+            && gameState() == GAME_STATE_LIFE_LOST,
+        cancel = always_false(),
+        submit = always_true(),
+        value = score(),
+        format = "POINTS"
+    )
+// #endregion Leaderboard
