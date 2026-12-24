@@ -370,3 +370,40 @@
             points = 10
         )
 // #endregion Achievements
+
+// #region Rich Presence
+    stageLookup = {
+        STAGE_1_1: "Stage 1",
+        STAGE_1_2: "Stage 1",
+        STAGE_2: "Stage 2",
+        STAGE_3_1: "Stage 3",
+        STAGE_3_2: "Stage 3",
+        STAGE_4: "Stage 4",
+        STAGE_5_1: "Stage 5",
+        STAGE_5_2: "Stage 5",
+        STAGE_6_1: "Stage 6",
+        STAGE_6_2: "Stage 6",
+        STAGE_6_3: "Stage 6",
+        STAGE_6_4: "Stage 6",
+        STAGE_ENDING: "End Credits"
+    }
+
+    teamLookup = {
+        TEAM_HOT_FLASH: "Hot Flash",
+        TEAM_ROCKERS: "Rockers",
+        TEAM_TBIRD: "T-Birds"
+    }
+
+    rich_presence_conditional_display(
+        gameState() != GAME_STATE_MAIN_MENU
+        && gameState() != GAME_STATE_BOOT
+        && gameState() != GAME_STATE_BOOT_CREDITS,
+        "{1} • Team {0} • {2} Lives • Score {3}",
+        rich_presence_lookup("Team", team(), teamLookup, "Unknown"),
+        rich_presence_lookup("Stage", stage(), stageLookup, "Unknown Stage"),
+        rich_presence_value("Lives", lives()),
+        rich_presence_macro("Score", score())
+    )
+
+    rich_presence_display("In Main Menu")
+// #endregion Rich Presence
