@@ -212,37 +212,37 @@
     // Progressions
         achievement(id = 29873, trigger = triggerClearStage(STAGE_1_2),
             title = "Downtown",
-            description = "Finish Stage 1",
+            description = "Complete Stage 1",
             points = 10,
             type = "progression"
         )
         achievement(id = 29874, trigger = triggerClearStage(STAGE_2),
             title = "The Night Highway",
-            description = "Finish Stage 2",
+            description = "Complete Stage 2",
             points = 10,
             type = "progression"
         )
         achievement(id = 29872, trigger = triggerClearStage(STAGE_3_2),
             title = "Automobile Pressing Plant",
-            description = "Finish Stage 3",
+            description = "Complete Stage 3",
             points = 10,
             type = "progression"
         )
         achievement(id = 29875, trigger = triggerClearStage(STAGE_4),
             title = "The Regional Freeway",
-            description = "Finish Stage 4",
+            description = "Complete Stage 4",
             points = 10,
             type = "progression"
         )
         achievement(id = 29876, trigger = triggerClearStage(STAGE_5_2),
             title = "The Jungle River",
-            description = "Finish Stage 5",
+            description = "Complete Stage 5",
             points = 10,
             type = "progression"
         )
         achievement(id = 29877, trigger = triggerClearStage(STAGE_6_4),
             title = "Roller Skating Heroes",
-            description = "Complete the game",
+            description = "Complete Stage 6 and finish the game",
             points = 25,
             type = "win_condition"
         )
@@ -250,7 +250,7 @@
     // Score
         achievement(id = 29878, trigger = triggerScore(100000),
             title = "Skating Parvemue",
-            description = "Score at least 100000 points",
+            description = "Score at least 100,000 points",
             points = 10
         )
 
@@ -288,42 +288,42 @@
     // Damageless Skating Stages
         achievement(id = 29889, trigger = triggerDamagelessSkating(STAGE_1_1),
             title = "Flawless Skating 1-1",
-            description = "Run through Stage 1-1 without being damaged (fights excluded).",
+            description = "Run through Stage 1-1 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29890, trigger = triggerDamagelessSkating(STAGE_1_2),
             title = "Flawless Skating 1-2",
-            description = "Run through Stage 1-2 without being damaged (fights excluded).",
+            description = "Run through Stage 1-2 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29891, trigger = triggerDamagelessSkating(STAGE_3_1),
             title = "Flawless Skating 3-1",
-            description = "Run through Stage 3-1 without being damaged (fights excluded).",
+            description = "Run through Stage 3-1 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29892, trigger = triggerDamagelessSkating(STAGE_3_2),
             title = "Flawless Skating 3-2",
-            description = "Run through Stage 3-2 without being damaged (fights excluded).",
+            description = "Run through Stage 3-2 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29893, trigger = triggerDamagelessSkating(STAGE_5_1),
             title = "Flawless Skating 5-1",
-            description = "Run through Stage 5-1 without being damaged (fights excluded).",
+            description = "Run through Stage 5-1 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29894, trigger = triggerDamagelessSkating(STAGE_5_2),
             title = "Flawless Skating 5-2",
-            description = "Run through Stage 5-2 without being damaged (fights excluded).",
+            description = "Run through Stage 5-2 without being damaged, fights excluded",
             points = 10
         )
         achievement(id = 29895, trigger = triggerDamagelessSkating(STAGE_6_1),
             title = "Flawless Skating 6-1",
-            description = "Run through Stage 6-1 without being damaged (fights excluded).",
+            description = "Run through Stage 6-1 without being damaged, fights excluded",
             points = 25
         )
         achievement(id = 29896, trigger = triggerDamagelessSkating(STAGE_6_2),
             title = "Flawless Skating 6-2",
-            description = "Run through Stage 6-2 without being damaged (fights excluded).",
+            description = "Run through Stage 6-2 without being damaged, fights excluded",
             points = 25
         )
         achievement(id = 29899, trigger = triggerDamagelessSkating(STAGE_6_3),
@@ -348,7 +348,7 @@
             points = 25
         )
         achievement(id = 29901, trigger = triggerDeathlessStages(STAGE_6_1, STAGE_6_4),
-            title = "The Action Is Real Not Only From TV",
+            title = "The Action Is Real Not Only from TV",
             description = "Finish Stage 6 without losing a life",
             points = 25
         )
