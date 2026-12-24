@@ -4,6 +4,8 @@
 // #region Memory Locations
     function lives() => byte(0x0032)
     function health() => byte(0x04ce)
+    function stageFightCount() => byte(0x0076)
+    function fightProgress() => byte(0x0078)
     function team() => byte(0x0035)
         TEAM_TBIRD = 0x00
         TEAM_HOT_FLASH = 0x01
@@ -27,6 +29,7 @@
         STAGE_6_3 = 0x0a
         STAGE_6_4 = 0x0b
         STAGE_ENDING = 0x0c
+    function stageLocation() => word(0x0060)
     function gameState() => byte(0x0018)
         GAME_STATE_BOOT = 0x00
         GAME_STATE_MAIN_MENU = 0x01
@@ -75,6 +78,25 @@
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
 
+    function triggerGameNoContinues() {
+        startConditions = 
+            prev(gameState()) == GAME_STATE_MAIN_MENU
+            && gameState() == GAME_STATE_GAME_START
+
+        cancelConditions =
+            never(
+                gameState() == GAME_STATE_LIFE_LOST
+                && lives() == 0
+            )
+
+        targetConditions = 
+            stage() == STAGE_6_4
+            && prev(gameState()) != GAME_STATE_STAGE_COMPLETED
+            && gameState() == GAME_STATE_STAGE_COMPLETED
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
     function triggerGameNoSpecial() {
         startConditions = 
             stage() == STAGE_1_1 &&
@@ -109,7 +131,7 @@
                 && prev(stage()) != stageId
             )
             && never(
-                prev(health()) > health() 
+                prev(health()) > health()
                 && (
                     gameState() == GAME_STATE_GAMEPLAY_NORMAL
                     ||
@@ -128,10 +150,10 @@
         startConditions =
             stage() == startStageId
             && prev(gameState()) == GAME_STATE_STAGE_START
-                && (
-                    gameState() == GAME_STATE_GAMEPLAY_NORMAL ||
-                    gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
-                )
+            && (
+                gameState() == GAME_STATE_GAMEPLAY_NORMAL ||
+                gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
+            )
         
         cancelConditions = 
             never(gameState() == GAME_STATE_LIFE_LOST)
@@ -139,6 +161,48 @@
         targetConditions =
             prev(stage()) == endStageId
             && stage() == endStageId + 1
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessBossFight(stageId) {
+        bossFightNumber = {
+            STAGE_1_2: 0x01,
+            STAGE_3_2: 0x02,
+            STAGE_5_2: 0x01
+        }
+
+        startConditions = 
+            stageFightCount() == bossFightNumber[stageId]
+            && prev(fightProgress()) > 0x00
+            && fightProgress() == 0x00
+
+        cancelConditions = 
+            never(stage() != stageId)
+            && never(prev(health()) > health())
+
+        targetConditions =
+            prev(gameState()) != GAME_STATE_STAGE_COMPLETED
+            && gameState() == GAME_STATE_STAGE_COMPLETED
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessCheckpoint(stageId, checkpointId) {
+        startConditions =
+            prev(gameState()) == GAME_STATE_STAGE_START
+            && (
+                gameState() == GAME_STATE_GAMEPLAY_NORMAL ||
+                gameState() == GAME_STATE_GAMEPLAY_AUTOSCROLL
+            )
+
+        cancelConditions = 
+            never(stage() != stageId)
+            && never(prev(health()) > health())
+
+        targetConditions = 
+            prev(stageLocation()) != checkpointId
+            && stageLocation() == checkpointId
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
@@ -215,11 +279,11 @@
         )
 
     // Damageless Bosses ?
-        // achievement(id = 29883, trigger = triggerStageDamageless(STAGE_1_2),
-        //     title = "Bad Attitude",
-        //     description = "Defeat the main force of Bad Attitude gang without being damaged",
-        //     points = 10
-        // )
+        achievement(id = 29883, trigger = triggerDamagelessBossFight(STAGE_1_2),
+            title = "Bad Attitude",
+            description = "Defeat the main force of Bad Attitude gang without being damaged",
+            points = 10
+        )
 
     // Damageless Skating Stages
         achievement(id = 29889, trigger = triggerDamagelessSkating(STAGE_1_1),
@@ -287,5 +351,17 @@
             title = "The Action Is Real Not Only From TV",
             description = "Finish Stage 6 without losing a life",
             points = 25
+        )
+    // No Continue Challenge
+        achievement(id = 29900, trigger = triggerGameNoContinues(),
+            title = "Road to the Championship",
+            description = "Complete the game without using continues",
+            points = 50
+        )
+    // Damegeless Sections
+        achievement(id = 29897, trigger = triggerDamagelessCheckpoint(STAGE_2, 0x3407),
+            title = "Urban Course Survival",
+            description = "Reach the Combat Copter on Stage 2 without being damaged",
+            points = 10
         )
 // #endregion Achievements
