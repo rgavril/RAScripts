@@ -364,4 +364,9 @@
             description = "Reach the Combat Copter on Stage 2 without being damaged",
             points = 10
         )
+        achievement(id = 29898, trigger = triggerDamagelessCheckpoint(STAGE_4, 0x3307),
+            title = "Country Course Survival",
+            description = "Reach the Muck Truck on Stage 4 without being damaged",
+            points = 10
+        )
 // #endregion Achievements
