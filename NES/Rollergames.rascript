@@ -169,7 +169,8 @@
         bossFightNumber = {
             STAGE_1_2: 0x01,
             STAGE_3_2: 0x02,
-            STAGE_5_2: 0x01
+            STAGE_5_2: 0x01,
+            STAGE_6_4: 0x01
         }
 
         startConditions = 
@@ -188,7 +189,7 @@
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
 
-    function triggerDamagelessCheckpoint(stageId, checkpointId) {
+    function triggerDamagelessBeforeCheckpoint(stageId, checkpointId) {
         startConditions =
             prev(gameState()) == GAME_STATE_STAGE_START
             && (
@@ -204,6 +205,22 @@
             prev(stageLocation()) != checkpointId
             && stageLocation() == checkpointId
 
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessAfterCheckpoint(stageId, checkpointId) {
+        startConditions =
+            prev(stageLocation()) != checkpointId
+            && stageLocation() == checkpointId
+        
+        cancelConditions = 
+            never(stage() != stageId)
+            && never(prev(health()) > health())
+
+        targetConditions = 
+            prev(gameState()) != GAME_STATE_STAGE_COMPLETED
+            && gameState() == GAME_STATE_STAGE_COMPLETED
+    
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
 // #endregion Triggers
@@ -278,13 +295,27 @@
             points = 25
         )
 
-    // Damageless Bosses ?
+    // Damageless Bosses
         achievement(id = 29883, trigger = triggerDamagelessBossFight(STAGE_1_2),
             title = "Bad Attitude",
             description = "Defeat the main force of Bad Attitude gang without being damaged",
             points = 10
         )
-
+        achievement(id = 29885, trigger = triggerDamagelessBossFight(STAGE_3_2),
+            title = "Maniacs",
+            description = "Defeat the main force of Maniacs gang without being damaged",
+            points = 10
+        )
+        achievement(id = 29887, trigger = triggerDamagelessBossFight(STAGE_5_2),
+            title = "Violators",
+            description = "Defeat the main force of Violators gang without being damaged",
+            points = 10
+        )
+        achievement(id = 29888, trigger = triggerDamagelessBossFight(STAGE_6_4),
+            title = "The V.I.P.E.R.",
+            description = "Defeat the V.I.P.E.R. without being damaged",
+            points = 10
+        )
     // Damageless Skating Stages
         achievement(id = 29889, trigger = triggerDamagelessSkating(STAGE_1_1),
             title = "Flawless Skating 1-1",
@@ -359,15 +390,25 @@
             points = 50
         )
     // Damegeless Sections
-        achievement(id = 29897, trigger = triggerDamagelessCheckpoint(STAGE_2, 0x3407),
+        achievement(id = 29897, trigger = triggerDamagelessBeforeCheckpoint(STAGE_2, 0x3407),
             title = "Urban Course Survival",
             description = "Reach the Combat Copter on Stage 2 without being damaged",
             points = 10
         )
-        achievement(id = 29898, trigger = triggerDamagelessCheckpoint(STAGE_4, 0x3307),
+        achievement(id = 29884, trigger = triggerDamagelessAfterCheckpoint(STAGE_2, 0x3407),
+            title = "Combat Copter",
+            description = "Get trough the strike of Combat Copter without being damaged",
+            points = 10
+        )
+        achievement(id = 29898, trigger = triggerDamagelessBeforeCheckpoint(STAGE_4, 0x3307),
             title = "Country Course Survival",
             description = "Reach the Muck Truck on Stage 4 without being damaged",
             points = 10
+        )
+        achievement(id = 29886, trigger = triggerDamagelessAfterCheckpoint(STAGE_4, 0x3307),
+            title = "Muck Truck",
+            description = "Get trough the strike of Muck Truck without being damaged",
+            points = 25
         )
 // #endregion Achievements
 
