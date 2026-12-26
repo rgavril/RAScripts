@@ -17,6 +17,8 @@
         GAMEPLAY_STAGE_COMPLETED = 0x07
         GAMEPLAY_NEW_GAME = 0x11
         GAMEPLAY_SECRET_AREA_INIT = 0x0a
+        GAMEPLAY_GAME_COMPLETED = 0x2a
+        GAMEPLAY_FLYING_STAGE_BOSS_DEATH = 0x27
     function currentStage() => byte(0x00ffb4)
         WORLD_1_1 = 0x11
         WORLD_1_3 = 0x13
@@ -26,7 +28,7 @@
     function currentLevelNumber() => low4(0x00ffb4)
     function stageProgress() => byte(0x00c0ab)
         STAGE_PROGRESS_START = 0x0c
-    function timesGameCompleted() => byte(0xff9a)
+    function timesGameCompleted() => byte(0x00c0e1)
     function secretAreaID() => word(0xfff4)
     function timeRemaining() => low4(0x00da02)*100 + high4(0x00da01)*10 + low4(0x00da01)
 
@@ -62,6 +64,12 @@
             prev(gameplayState()) != GAMEPLAY_BONUS_INIT
             && gameplayState() == GAMEPLAY_BONUS_INIT
     }
+
+    function frameFlyingStageBossDeath() {
+        return
+            prev(gameplayState()) != GAMEPLAY_FLYING_STAGE_BOSS_DEATH
+            && gameplayState() == GAMEPLAY_FLYING_STAGE_BOSS_DEATH
+    }
 // #endregion Frames
 
 // #region Triggers
@@ -84,8 +92,8 @@
     function triggerCoins(quantity) {
         return
             gameState() == GAME_STATE_STARTED
-            && prev(coinsCollected() < quantity)
-            && measured(coinsCollected() >= quantity)
+            && prev(coinsCollected()) < quantity
+            && coinsCollected() >= quantity
     }
 
     function triggerWorld13TopCoins() {
@@ -177,6 +185,13 @@
     }
 
     function triggerWorldClear(worldNumber) {
+        if (worldNumber == 4) {
+            return
+                gameState() == GAME_STATE_STARTED
+                && currentStage() == WORLD_4_3
+                && frameFlyingStageBossDeath()
+        }
+
         return
             gameState() == GAME_STATE_STARTED
             && currentStage() == worldNumber*0x10 + 3
@@ -310,7 +325,7 @@
             && never(gameplayState() == GAMEPLAY_DEATH)
 
         targetConditions =
-            frameStageCompleted()
+            frameFlyingStageBossDeath()
 
         return primingConditions && cancelConditions && trigger_when(targetConditions)
     }
@@ -584,13 +599,13 @@
             trigger = triggerBossKillByProjectiles(1)
         )
 
-        achievement(
-            id = 75391,
-            title = "Dragon Tamer",
-            description = "Without taking damage, defeat Dragonzamasu with torpedos",
-            points = 10,
-            trigger = triggerBossKillByProjectiles(2)
-        )
+        // achievement(
+        //     id = 75391,
+        //     title = "Dragon Tamer",
+        //     description = "Without taking damage, defeat Dragonzamasu with torpedos",
+        //     points = 10,
+        //     trigger = triggerBossKillByProjectilesDamageless(2)
+        // )
 
         achievement(
             id = 75392,
@@ -636,7 +651,7 @@
             gameState() == GAME_STATE_STARTED
             && currentStage() == WORLD_4_3
             && timesGameCompleted() == 0
-            && frameStageCompleted()
+            && frameFlyingStageBossDeath()
         ,
         cancel = always_false(),
         submit = always_true(),
@@ -652,7 +667,7 @@
             gameState() == GAME_STATE_STARTED
             && currentStage() == WORLD_4_3
             && timesGameCompleted() == 1
-            && frameStageCompleted()
+            && frameFlyingStageBossDeath()
         ,
         cancel = always_false(),
         submit = always_true(),
