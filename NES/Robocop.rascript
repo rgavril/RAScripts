@@ -22,6 +22,8 @@
         SECTION_STAGE_1_BOSS = 0x0cc00c
         SECTION_STAGE_2_BOSS = 0x008000
         SECTION_STAGE_3_BOSS = 0x0c600c
+        SECTION_STAGE_4_BOSS = 0x008000
+        SECTION_STAGE_5_BOSS = 0x00d000
     function score() => tbyte(0x0085)
     function damage() => byte(0x006e)
         DAMAGE_MAX = 0x17
@@ -37,6 +39,8 @@
         OBJECT_STAGE_1_BOSS = 0x01
         OBJECT_STAGE_2_BOSS = 0x0a
         OBJECT_STAGE_3_BOSSES = 0x0f
+        OBJECT_STAGE_4_BOSS = 0x12
+        OBJECT_STAGE_5_BOSS = 0x0e
     function objectActive(index) => bit7(0x0587 + index*24)
 // #endsection Memory Locations
 
@@ -170,6 +174,16 @@
             title = "You Have the Right to an Attorney...",
             description = "Arrest the gang members without taking damage",
             points = 10
+        )
+        achievement(id = 41755, trigger = triggerDamagelessFight(STAGE_4, SECTION_STAGE_4_BOSS, OBJECT_STAGE_4_BOSS),
+            title = "I'll Be the One You Hear",
+            description = "Drive ED-209 off without taking damage",
+            points = 10
+        )
+        achievement(id = 41757, trigger = triggerDamagelessFight(STAGE_5, SECTION_STAGE_5_BOSS, OBJECT_STAGE_5_BOSS),
+            title = "Sayonara, Clarence Boddicker...",
+            description = "Arrest Clarence Boddicker without taking damage",
+            points = 25
         )
     // Score Achievements
         achievement(id = 41766, trigger = triggerScore(50000),
