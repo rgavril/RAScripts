@@ -1,3 +1,175 @@
 // Robocop (NES)
 // #ID = 1497
 
+// Refactoring:
+
+// #section Memory Locations
+    function gameState() => byte(0x0010)
+        GAME_STATE_DEVELOPER_CREDITS = 0x01
+        GAME_STATE_GAME_OVER = 0x10
+        GAME_STATE_STAGE_FINISHED = 0x0f
+        GAME_STATE_GAME_ENDING = 0x12
+
+    function stage() => byte(0x0066)
+        STAGE_1 = 0x00
+        STAGE_2 = 0x01
+        STAGE_3 = 0x02
+        STAGE_4 = 0x03
+        STAGE_5 = 0x04
+        STAGE_6 = 0x05
+        STAGE_ENDING = 0x06
+    function score() => tbyte(0x0085)
+    function damage() => byte(0x006e)
+        DAMAGE_MAX = 0x17
+    function timer() => byte(0x0082)
+        TIMER_MAX = 0x17
+    function gun() => byte(0x05df)
+        GUN_AUTO_9 = 0x00
+        GUN_MACHINE = 0x01
+        GUN_COBRA = 0x02
+    function continuesUsed() => byte(0x040c)
+// #endsection Memory Locations
+
+// #section Triggers
+    function triggerClearStage(stageId) {
+        return
+            stage() == stageId
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+    }
+
+    function triggerScore(targetScore) {
+        return
+            gameState() > 0x07
+            && prev(score()) < targetScore
+            && score() >= targetScore
+    }
+
+    function triggerContinueStartCheat() {
+        return
+            prev(gameState()) == GAME_STATE_GAME_OVER
+            && gameState() == GAME_STATE_DEVELOPER_CREDITS
+
+            && measured(
+                prev(continuesUsed()) == 255,
+                when = prev(continuesUsed()) > 2,
+                format = "percent"
+            )
+            && continuesUsed() == 0
+    }
+// #endsection Triggers
+
+// #section Achievements
+    // Progressions
+        achievement(id = 41748, trigger = triggerClearStage(STAGE_1),
+            title = "Low-Life Scum...",
+            description = "Your task is simple, clean up the streets and clear \"Welcome to Old Detroit\"",
+            points = 1,
+            type = "progression"
+        )
+        achievement(id = 41750, trigger = triggerClearStage(STAGE_2),
+            title = "Should've Accepted the Offer, Ron",
+            description = "Prosecute the suspect to save Mayor Waldo Gibson and clear \"City Hall\"",
+            points = 2,
+            type = "progression"
+        )
+        achievement(id = 41752, trigger = triggerClearStage(STAGE_3),
+            title = "You're Going to Need More Firepower",
+            description = "Seize the illegal narcotics and clear \"The Warehouse\"",
+            points = 5,
+            type = "progression"
+        )
+        achievement(id = 41754, trigger = triggerClearStage(STAGE_4),
+            title = "No, Dick, I'm the Military",
+            description = "Investigate Dick Jones' murder charge and clear \"O.C.P. Headquarters\"",
+            points = 5,
+            type = "progression"
+        )
+        achievement(id = 41756, trigger = triggerClearStage(STAGE_5),
+            title = "Prison Time... Just Isn't Enough",
+            description = "Leave a path of dead thugs on the way to apprehend Clarence Boddicker and clear \"Steelworks\"",
+            points = 10,
+            type = "progression"
+        )
+        achievement(id = 41758, trigger = triggerClearStage(STAGE_6),
+            title = "Directive 4, Cleared",
+            description = "Confront Dick Jones to save the Old Man and clear \"Board Room\"",
+            points = 10,
+            type = "win_condition"
+        )
+
+    // Score Achievements
+        achievement(id = 41766, trigger = triggerScore(50000),
+            title = "Stacking Up Bodies",
+            description = "Earn 50,000 points",
+            points = 5
+        )
+        achievement(id = 41767, trigger = triggerScore(100000),
+            title = "Overqualified",
+            description = "Earn 100,000 points",
+            points = 10
+        )
+
+    // Various
+        achievement(id = 41764, trigger = triggerContinueStartCheat(),
+            title = "Manual Override",
+            description = "Encourage RoboCop to bypass the three-continue limit by repeatedly pressing Start on the Game Over screen",
+            points = 1
+        )
+// #endsection Achievements
+
+// #section Rich Presence
+    gunLookup = {
+        GUN_AUTO_9: "Auto-9 Gun",
+        GUN_MACHINE: "Machine Gun",
+        GUN_COBRA: "Cobra Gun"
+    }
+    
+    // Stage 2 • Machine Gun • 32% Time • 22% Power • Score 000140 
+    rich_presence_conditional_display(
+        gameState() > 0x07 
+        && gameState() != GAME_STATE_GAME_OVER
+        && damage() != DAMAGE_MAX
+        && timer() != TIMER_MAX,
+
+        "Stage {0} • Power {2}% • {3} • Score {4}",
+        rich_presence_value("Stage", stage()+1),
+        rich_presence_value("Time", (TIMER_MAX-timer())*100 / TIMER_MAX),
+        rich_presence_value("Health", (DAMAGE_MAX-damage())*100 / DAMAGE_MAX),
+        rich_presence_lookup("Weapon", gun(), gunLookup, "Unknown"),
+        rich_presence_macro("Score", score())
+    )
+
+    // Stage 3 • Game Over • Score 000140
+    rich_presence_conditional_display(
+        gameState() > 0x07 
+        && (
+            gameState() == GAME_STATE_GAME_OVER
+            || damage() == DAMAGE_MAX
+            || timer() == TIMER_MAX
+        ),
+
+        "Stage {0} • Game Over • Score {1}",
+        rich_presence_value("Stage", stage()+1),
+        rich_presence_macro("Score", score())
+    )
+
+    rich_presence_display("In Attract Mode")
+// #endsection Rich Presence
+
+// #section Leaderboards
+    leaderboard(
+        id = 4282,
+        title = "Hi Score",
+        description = "Beat the game with most points",
+        start = 
+            score() > 0
+            && prev(gameState()) != GAME_STATE_GAME_ENDING
+            && gameState() == GAME_STATE_GAME_ENDING
+            ,
+        cancel = always_false(),
+        submit = always_true(),
+        value = score(),
+        format = "POINTS"
+    )
+// #endsection Leaderboards
