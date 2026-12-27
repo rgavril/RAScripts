@@ -23,6 +23,7 @@
         SECTION_STAGE_2_BOSS = 0x008000
         SECTION_STAGE_3_BOSS = 0x0c600c
         SECTION_STAGE_4_BOSS = 0x008000
+        SECTION_STAGE_4_TURRET = 0x00c000
         SECTION_STAGE_5_BOSS = 0x00d000
     function score() => tbyte(0x0085)
     function damage() => byte(0x006e)
@@ -33,6 +34,8 @@
         GUN_AUTO_9 = 0x00
         GUN_MACHINE = 0x01
         GUN_COBRA = 0x02
+    function machineGunAmmo() => byte(0x05ef)
+    function cobraGunAmmo() => byte(0x05f0)
     function continuesUsed() => byte(0x040c)
     
     function objectType(index) => byte(0x0587 + index*24) & 0x7f
@@ -41,6 +44,7 @@
         OBJECT_STAGE_3_BOSSES = 0x0f
         OBJECT_STAGE_4_BOSS = 0x12
         OBJECT_STAGE_5_BOSS = 0x0e
+        OBJECT_FIRE_TURRET = 0x16
     function objectActive(index) => bit7(0x0587 + index*24)
 // #endsection Memory Locations
 
@@ -86,9 +90,31 @@
 
         targetConditions =
             any_of(range(0,2), index =>
-                objectType(index) == objectId
-                && prev(objectActive(index)) == 1
-                && objectActive(index) == 0
+                prev(objectType(index)) == objectId
+                && prev(objectActive(index)) == 1 && objectActive(index) == 0
+            )
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessAuto9Fight(stageId, sectionId, objectId) {
+        startConditions =
+            stage() == stageId
+            && prev(stageSection()) != sectionId
+            && stageSection() == sectionId
+    
+        cancelConditions =
+            never(gameState() <= 0x07)
+            && never(stage() != stageId)
+            && never(stageSection() != sectionId)
+            && never(prev(damage()) < damage())
+            && never(prev(machineGunAmmo()) > machineGunAmmo())
+            && never(prev(cobraGunAmmo()) > cobraGunAmmo())
+
+        targetConditions =
+            any_of(range(0,2), index =>
+                prev(objectType(index)) == objectId
+                && prev(objectActive(index)) == 1 && objectActive(index) == 0
             )
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
@@ -159,7 +185,7 @@
             type = "win_condition"
         )
 
-    // Damageless Boss Fights
+    // Damageless Fights
         achievement(id = 41749, trigger = triggerDamagelessFight(STAGE_1, SECTION_STAGE_1_BOSS, OBJECT_STAGE_1_BOSS),
             title = "Low Quality Steel Can't Protect You",
             description = "Arrest the Armored Thug without taking damage",
@@ -185,6 +211,12 @@
             description = "Arrest Clarence Boddicker without taking damage",
             points = 25
         )
+        achievement(id = 65660, trigger = triggerDamagelessAuto9Fight(STAGE_4, SECTION_STAGE_4_TURRET, OBJECT_FIRE_TURRET),
+            title = "Fireproof Cop",
+            description = "Destroy the flame turret in \"O.C.P. Headquarters\" using only the Auto-9 and without taking damage",
+            points = 10
+        )
+            
     // Score Achievements
         achievement(id = 41766, trigger = triggerScore(50000),
             title = "Stacking Up Bodies",
