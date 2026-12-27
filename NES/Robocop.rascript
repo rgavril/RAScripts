@@ -18,6 +18,10 @@
         STAGE_5 = 0x04
         STAGE_6 = 0x05
         STAGE_ENDING = 0x06
+    function stageSection() => tbyte(0x008f)
+        SECTION_STAGE_1_BOSS = 0x0cc00c
+        SECTION_STAGE_2_BOSS = 0x008000
+        SECTION_STAGE_3_BOSS = 0x0c600c
     function score() => tbyte(0x0085)
     function damage() => byte(0x006e)
         DAMAGE_MAX = 0x17
@@ -28,6 +32,12 @@
         GUN_MACHINE = 0x01
         GUN_COBRA = 0x02
     function continuesUsed() => byte(0x040c)
+    
+    function objectType(index) => byte(0x0587 + index*24) & 0x7f
+        OBJECT_STAGE_1_BOSS = 0x01
+        OBJECT_STAGE_2_BOSS = 0x0a
+        OBJECT_STAGE_3_BOSSES = 0x0f
+    function objectActive(index) => bit7(0x0587 + index*24)
 // #endsection Memory Locations
 
 // #section Triggers
@@ -56,6 +66,53 @@
                 format = "percent"
             )
             && continuesUsed() == 0
+    }
+
+    function triggerDamagelessFight(stageId, sectionId, objectId) {
+        startConditions =
+            stage() == stageId
+            && prev(stageSection()) != sectionId
+            && stageSection() == sectionId
+    
+        cancelConditions =
+            never(gameState() <= 0x07)
+            && never(stage() != stageId)
+            && never(stageSection() != sectionId)
+            && never(prev(damage()) < damage())
+
+        targetConditions =
+            any_of(range(0,2), index =>
+                objectType(index) == objectId
+                && prev(objectActive(index)) == 1
+                && objectActive(index) == 0
+            )
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
+
+    function triggerDamagelessBoss3Fight() {
+        startConditions =
+            stage() == STAGE_3
+            && stageSection() == SECTION_STAGE_3_BOSS
+            && any_of(range(0,2), index =>
+                prev(objectType(index)) != OBJECT_STAGE_3_BOSSES
+            )
+            && all_of(range(0,2), index =>
+                objectActive(index) == 1
+                && objectType(index) == OBJECT_STAGE_3_BOSSES
+            )
+
+        cancelConditions =
+            never(gameState() <= 0x07)
+            && never(stage() != STAGE_3)
+            && never(stageSection() != SECTION_STAGE_3_BOSS)
+            && never(prev(damage()) < damage())
+
+        targetConditions =
+            prev(objectActive(0)) + prev(objectActive(1)) + objectActive(2) >= 0
+            && objectActive(0) + objectActive(1) + objectActive(2) == 0
+
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
 // #endsection Triggers
 
@@ -98,6 +155,22 @@
             type = "win_condition"
         )
 
+    // Damageless Boss Fights
+        achievement(id = 41749, trigger = triggerDamagelessFight(STAGE_1, SECTION_STAGE_1_BOSS, OBJECT_STAGE_1_BOSS),
+            title = "Low Quality Steel Can't Protect You",
+            description = "Arrest the Armored Thug without taking damage",
+            points = 5
+        )
+        achievement(id = 41751, trigger = triggerDamagelessFight(STAGE_2, SECTION_STAGE_2_BOSS, OBJECT_STAGE_2_BOSS),
+            title = "Careful Ron, Coffee's Hot",
+            description = "Arrest Ron Miller without taking damage",
+            points = 10
+        )
+        achievement(id = 41753, trigger = triggerDamagelessBoss3Fight(),
+            title = "You Have the Right to an Attorney...",
+            description = "Arrest the gang members without taking damage",
+            points = 10
+        )
     // Score Achievements
         achievement(id = 41766, trigger = triggerScore(50000),
             title = "Stacking Up Bodies",
