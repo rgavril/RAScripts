@@ -52,10 +52,13 @@
         OBJECT_STAGE_5_BOSS = 0x0e
         OBJECT_FIRE_TURRET = 0x16
         OBJECT_SPIKE_WALL = 0x21
+        OBJECT_KNIFE_THROWER_ENEMY = 0x10
     function objectActive(index) => bit7(0x0587 + index*24)
     function objectState(index) => byte(0x0588 + index*24)
         OSTATE_SPIKE_WALL_EXPLODING = 0x02
         OSTATE_TURRET_RETRACTING = 0x02
+        OSTATE_KNIFE_THROWER_KILLED = 0x83
+    function objectProjectileActive(index) => byte(0x0597 +index*24)
 // #endsection Memory Locations
 
 // #section Triggers
@@ -155,6 +158,7 @@
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
+
     function triggerStageTargets(stageId, targetHits) {
         return
             stage() == stageId
@@ -205,6 +209,19 @@
                 objectType(index) == OBJECT_SPIKE_WALL
                 && prev(objectState(index)) == OSTATE_SPIKE_WALL_EXPLODING
                 && objectState(index) == OSTATE_SPIKE_WALL_EXPLODING
+            )
+
+    }
+
+    function triggerKillKnifeTrowingGuy() {
+        return
+            gameState() > 0x07
+            && stage() == STAGE_5
+            && any_of(range(0,2), index =>
+                objectType(index) == OBJECT_KNIFE_THROWER_ENEMY
+                && objectProjectileActive(index) == 0x00
+                && prev(objectState(index)) != OSTATE_KNIFE_THROWER_KILLED
+                && objectState(index) == OSTATE_KNIFE_THROWER_KILLED
             )
     }
 // #endsection Triggers
@@ -326,6 +343,11 @@
             title = "Glorified Punching Bag",
             description = "In \"City Hall\", destroy the spiked wall",
             points = 5
+        )
+        achievement(id = 65656, trigger = triggerKillKnifeTrowingGuy(),
+            title = "Inhuman Reaction Time",
+            description = "In \"Steelworks\", kill the knife-wielding thug before he throws it",
+            points = 10
         )
 // #endsection Achievements
 
