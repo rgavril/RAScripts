@@ -29,6 +29,7 @@
         SECTION_STAGE_4_TURRET = 0x00c000
         SECTION_STAGE_5_BOSS = 0x00d000
         SECTION_STAGE_6_TURRET = 0x00e000
+        SECTION_STAGE_6_BOSS = 0x18c018
     function score() => tbyte(0x0085)
     function damage() => byte(0x006e)
         DAMAGE_MAX = 0x17
@@ -50,6 +51,7 @@
         OBJECT_STAGE_3_BOSSES = 0x0f
         OBJECT_STAGE_4_BOSS = 0x12
         OBJECT_STAGE_5_BOSS = 0x0e
+        OBJECT_STAGE_6_BOSS = 0x12
         OBJECT_FIRE_TURRET = 0x16
         OBJECT_SPIKE_WALL = 0x21
         OBJECT_KNIFE_THROWER_ENEMY = 0x10
@@ -264,7 +266,6 @@
             points = 10,
             type = "win_condition"
         )
-
     // Damageless Fights
         achievement(id = 41749, trigger = triggerDamagelessFight(STAGE_1, SECTION_STAGE_1_BOSS, OBJECT_STAGE_1_BOSS),
             title = "Low Quality Steel Can't Protect You",
@@ -289,6 +290,11 @@
         achievement(id = 41757, trigger = triggerDamagelessFight(STAGE_5, SECTION_STAGE_5_BOSS, OBJECT_STAGE_5_BOSS),
             title = "Sayonara, Clarence Boddicker...",
             description = "Arrest Clarence Boddicker without taking damage",
+            points = 25
+        )
+        achievement(id = 41759, trigger = triggerDamagelessFight(STAGE_6, SECTION_STAGE_6_BOSS, OBJECT_STAGE_6_BOSS),
+            title = "Should've Taken the Stairs...",
+            description = "Destroy the flawed project, ED-209, without taking damage",
             points = 25
         )
         achievement(id = 65660, trigger = triggerDamagelessAuto9Fight(STAGE_4, SECTION_STAGE_4_TURRET, OBJECT_FIRE_TURRET),
