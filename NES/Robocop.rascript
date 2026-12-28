@@ -11,6 +11,8 @@
         GAME_STATE_STAGE_FINISHED = 0x0f
         GAME_STATE_GAME_ENDING = 0x12
         GAME_STATE_START_STAGE_AND_TRAINING = 0x13
+        GAME_STATE_GAME_START_STEP_1 = 0x06
+        GAME_STATE_MAIN_MENU = 0x04
 
     function stage() => byte(0x0066)
         STAGE_1 = 0x00
@@ -43,6 +45,7 @@
     function machineGunAmmo() => byte(0x05ef)
     function cobraGunAmmo() => byte(0x05f0)
     function continuesUsed() => byte(0x040c)
+    function continueActive() => byte(0x0043)
     function trainingStageHits() => byte(0x06ab)
     function trainingStageTimer() => word(0x06af)
     
@@ -234,6 +237,25 @@
             && prev(cobraGunAmmo()) < quantity
             && measured(cobraGunAmmo() >= quantity)
     }
+
+    function triggerGameClearNoContinues() {
+        startConditions =
+            prev(gameState()) == GAME_STATE_MAIN_MENU
+            && gameState() == GAME_STATE_GAME_START_STEP_1
+            && continueActive() == 0x00
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(gameState() == GAME_STATE_GAME_OVER)
+            never(gameState() < GAME_STATE_GAME_START_STEP_1)
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+    }
 // #endsection Triggers
 
 // #section Achievements
@@ -340,6 +362,12 @@
         achievement(id = 65659, trigger = triggerPerfectTargetPractice(),
             title = "Precision Level 100",
             description = "Shoot at least 32 targets in each training stage without using continues",
+            points = 25
+        )
+    // Game Clear Achievements
+        achievement(id = 65654, trigger = triggerGameClearNoContinues(),
+            title = "RoboCop Overtime",
+            description = "Clear the game without using a continue",
             points = 25
         )
     // Various
