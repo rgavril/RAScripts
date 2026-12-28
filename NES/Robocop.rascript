@@ -9,6 +9,7 @@
         GAME_STATE_GAME_OVER = 0x10
         GAME_STATE_STAGE_FINISHED = 0x0f
         GAME_STATE_GAME_ENDING = 0x12
+        GAME_STATE_START_STAGE_AND_TRAINING = 0x13
 
     function stage() => byte(0x0066)
         STAGE_1 = 0x00
@@ -25,6 +26,7 @@
         SECTION_STAGE_4_BOSS = 0x008000
         SECTION_STAGE_4_TURRET = 0x00c000
         SECTION_STAGE_5_BOSS = 0x00d000
+        SECTION_STAGE_6_TURRET = 0x00e000
     function score() => tbyte(0x0085)
     function damage() => byte(0x006e)
         DAMAGE_MAX = 0x17
@@ -37,6 +39,8 @@
     function machineGunAmmo() => byte(0x05ef)
     function cobraGunAmmo() => byte(0x05f0)
     function continuesUsed() => byte(0x040c)
+    function trainingStageHits() => byte(0x06ab)
+    function trainingStageTimer() => word(0x06af)
     
     function objectType(index) => byte(0x0587 + index*24) & 0x7f
         OBJECT_STAGE_1_BOSS = 0x01
@@ -144,6 +148,21 @@
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
+
+    function triggerStageTargets(stageId, targetHits) {
+        return
+            stage() == stageId
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && trainingStageTimer() > 0
+            
+            && prev(trainingStageHits()) < targetHits
+            && measured(
+                trainingStageHits() >= targetHits,
+                when = 
+                    stage() == stageId
+                    && trainingStageTimer() > 0
+            )
+    }
 // #endsection Triggers
 
 // #section Achievements
@@ -216,7 +235,11 @@
             description = "Destroy the flame turret in \"O.C.P. Headquarters\" using only the Auto-9 and without taking damage",
             points = 10
         )
-            
+        achievement(id = 65661, trigger = triggerDamagelessAuto9Fight(STAGE_6, SECTION_STAGE_6_TURRET, OBJECT_FIRE_TURRET),
+            title = "Turning Up the Heat",
+            description = "Destroy the flame turret in \"Board Room\" using only the Auto-9 and without taking damage",
+            points = 25
+        )
     // Score Achievements
         achievement(id = 41766, trigger = triggerScore(50000),
             title = "Stacking Up Bodies",
@@ -228,7 +251,17 @@
             description = "Earn 100,000 points",
             points = 10
         )
-
+    // Target Practice Stages
+        achievement(id = 41760, trigger = triggerStageTargets(STAGE_3, 30),
+            title = "Robotic Precision",
+            description = "Shoot at least 30 targets in the first training stage",
+            points = 10
+        )
+        achievement(id = 41761, trigger = triggerStageTargets(STAGE_5, 30),
+            title = "A Little More Fine-Tuning",
+            description = "Shoot at least 30 targets in the second training stage",
+            points = 10
+        )
     // Various
         achievement(id = 41764, trigger = triggerContinueStartCheat(),
             title = "Manual Override",
