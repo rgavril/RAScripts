@@ -148,7 +148,6 @@
 
         return once(startConditions) && cancelConditions && trigger_when(targetConditions)
     }
-
     function triggerStageTargets(stageId, targetHits) {
         return
             stage() == stageId
@@ -162,6 +161,26 @@
                     stage() == stageId
                     && trainingStageTimer() > 0
             )
+    }
+
+    function triggerPerfectTargetPractice() {
+        return
+            once(
+                stage() == STAGE_3
+                && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+                && trainingStageTimer() > 0
+                && prev(trainingStageHits()) < 32
+                && trainingStageHits() >= 32
+            )
+            && once(
+                stage() == STAGE_5
+                && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+                && trainingStageTimer() > 0
+                && prev(trainingStageHits()) < 32
+                && trainingStageHits() >= 32 
+            )
+            && never(gameState() == GAME_STATE_GAME_OVER)
+            && never(gameState() <= 0x07)
     }
 // #endsection Triggers
 
@@ -261,6 +280,11 @@
             title = "A Little More Fine-Tuning",
             description = "Shoot at least 30 targets in the second training stage",
             points = 10
+        )
+        achievement(id = 65659, trigger = triggerPerfectTargetPractice(),
+            title = "Precision Level 100",
+            description = "Shoot at least 32 targets in each training stage without using continues",
+            points = 25
         )
     // Various
         achievement(id = 41764, trigger = triggerContinueStartCheat(),
