@@ -2,6 +2,7 @@
 // #ID = 1497
 
 // Refactoring:
+// - Achievement 41763 is good for DQ single trigger
 
 // #section Memory Locations
     function gameState() => byte(0x0010)
@@ -226,6 +227,13 @@
                 && objectState(index) == OSTATE_KNIFE_THROWER_KILLED
             )
     }
+
+    function triggerCobraGunBullets(quantity) {
+        return
+            gameState() > 7
+            && prev(cobraGunAmmo()) < quantity
+            && measured(cobraGunAmmo() >= quantity)
+    }
 // #endsection Triggers
 
 // #section Achievements
@@ -354,6 +362,11 @@
             title = "Inhuman Reaction Time",
             description = "In \"Steelworks\", kill the knife-wielding thug before he throws it",
             points = 10
+        )
+        achievement(id = 41763, trigger = triggerCobraGunBullets(6),
+            title = "Bullet by Bullet...",
+            description = "Acquire full ammunition for your Cobra Gun",
+            points = 5
         )
 // #endsection Achievements
 
