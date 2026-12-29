@@ -1,9 +1,6 @@
 // Robocop (NES)
 // #ID = 1497
 
-// Refactoring:
-// - Achievement 41763 is good for DQ single trigger
-
 // #section Memory Locations
     function gameState() => byte(0x0010)
         GAME_STATE_DEVELOPER_CREDITS = 0x01
