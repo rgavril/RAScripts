@@ -82,7 +82,7 @@
         return 
             disable_when(
                 gameState() == GAME_STATE_PASSWORD && lives() > 9 // Almost impossible to get to 9 lives in normal gameplay
-                || powerBeam() + armour() + gravityFireball() > ACTIVE // Only one can be active at one time in normal play
+                || powerBeam() + shield() + gravityFireball() > ACTIVE // Only one can be active at one time in normal play
                 ,
                 until = gameState() == GAME_STATE_ATTRACT_MODE // Reset when back in main menu
             ) 
