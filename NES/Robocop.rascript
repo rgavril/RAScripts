@@ -12,7 +12,9 @@
         GAME_STATE_GAME_ENDING = 0x12
         GAME_STATE_START_STAGE_AND_TRAINING = 0x13
         GAME_STATE_GAME_START_STEP_1 = 0x06
+        GAME_STATE_GAME_START_STEP_2 = 0x07
         GAME_STATE_MAIN_MENU = 0x04
+        GAME_STATE_REGULAR_PLAY = 0x0a
 
     function stage() => byte(0x0066)
         STAGE_1 = 0x00
@@ -48,7 +50,14 @@
     function continueActive() => byte(0x0043)
     function trainingStageHits() => byte(0x06ab)
     function trainingStageTimer() => word(0x06af)
-    
+    function currentAction() => byte(0x00016)
+        ACTION_BLOCK = 0x60
+        ACTION_MACHINE_GUN = 0x64
+        ACTION_AUTO9_GUN = 0x65
+        ACTION_COBRA_GUN = 0x66
+    function hasExtraLife() => byte(0x06b7)
+
+
     function objectType(index) => byte(0x0587 + index*24) & 0x7f
         OBJECT_STAGE_1_BOSS = 0x01
         OBJECT_STAGE_2_BOSS = 0x0a
@@ -240,21 +249,130 @@
 
     function triggerGameClearNoContinues() {
         startConditions =
-            prev(gameState()) == GAME_STATE_MAIN_MENU
-            && gameState() == GAME_STATE_GAME_START_STEP_1
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
             && continueActive() == 0x00
             && stage() == STAGE_1
 
         cancelConditions = 
             never(gameState() == GAME_STATE_GAME_OVER)
-            never(gameState() < GAME_STATE_GAME_START_STEP_1)
+            && never(gameState() < GAME_STATE_GAME_START_STEP_1)
 
         targetConditions =
             stage() == STAGE_6
             && prev(gameState()) != GAME_STATE_STAGE_FINISHED
             && gameState() == GAME_STATE_STAGE_FINISHED
         
-        return once(startConditions) && cancelConditions && trigger_when(targetConditions)
+        return once(startConditions) && trigger_when(targetConditions) && cancelConditions
+    }
+
+    function triggerClearGameNoContinueExtraLife() {
+        requiredConditions = 
+            hasExtraLife() == 0x80
+        
+        startConditions =
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && continueActive() == 0x00
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(gameState() == GAME_STATE_GAME_OVER)
+            && never(gameState() < GAME_STATE_GAME_START_STEP_1)
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && requiredConditions && trigger_when(targetConditions) && cancelConditions   
+    }
+
+    function triggerGameNoBlocking() {
+        startConditions =
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(currentAction() == ACTION_BLOCK)
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && trigger_when(targetConditions) && cancelConditions
+    }
+
+    function triggerClearGameLimitedGuns() {
+        startConditions =
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(
+                gameState() == GAME_STATE_REGULAR_PLAY
+                && cobraGunAmmo() < prev(cobraGunAmmo())
+            )
+            && never(repeated(3, 
+                gameState() == GAME_STATE_REGULAR_PLAY
+                && machineGunAmmo() < prev(machineGunAmmo())
+            ))
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && trigger_when(targetConditions) && cancelConditions
+    }
+
+    function triggerClearGameNoGunsNoContinue() {
+        startConditions =
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(
+                gameState() == GAME_STATE_REGULAR_PLAY
+                && cobraGunAmmo() < prev(cobraGunAmmo())
+            )
+            && never(
+                gameState() == GAME_STATE_REGULAR_PLAY
+                && machineGunAmmo() < prev(machineGunAmmo())
+            )
+            && never(gameState() == GAME_STATE_GAME_OVER)
+            && never(gameState() < GAME_STATE_GAME_START_STEP_1)
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && trigger_when(targetConditions) && cancelConditions
+    }
+
+    function triggerClearGameNoAuto9() {
+        startConditions =
+            prev(gameState()) == GAME_STATE_GAME_START_STEP_2
+            && gameState() == GAME_STATE_START_STAGE_AND_TRAINING
+            && stage() == STAGE_1
+
+        cancelConditions = 
+            never(
+                gameState() == GAME_STATE_REGULAR_PLAY
+                && currentAction() == ACTION_AUTO9_GUN
+            )
+
+        targetConditions =
+            stage() == STAGE_6
+            && prev(gameState()) != GAME_STATE_STAGE_FINISHED
+            && gameState() == GAME_STATE_STAGE_FINISHED
+        
+        return once(startConditions) && trigger_when(targetConditions) && cancelConditions
     }
 // #endsection Triggers
 
@@ -368,6 +486,31 @@
         achievement(id = 65654, trigger = triggerGameClearNoContinues(),
             title = "RoboCop Overtime",
             description = "Clear the game without using a continue",
+            points = 25
+        )
+        achievement(id = 41765, trigger = triggerGameNoBlocking(),
+            title = "Your Guns Mean Nothing to Me",
+            description = "Clear the game without blocking",
+            points = 25
+        )
+        achievement(id = 65657, trigger = triggerClearGameLimitedGuns(),
+            title = "I'm Somewhat Old-Fashioned...",
+            description = "Clear the game using only the Auto-9 and without firing more than 2 shots from the Machine Gun",
+            points = 10
+        )
+        achievement(id = 65658, trigger = triggerClearGameNoGunsNoContinue(),
+            title = "RoboCop 2014",
+            description = "Clear the game without using the Machine Gun or the Cobra Gun and without using a continue",
+            points = 25
+        )
+        achievement(id = 65712, trigger = triggerClearGameNoAuto9(),
+            title = "Auto-9 Collector's Edition",
+            description = "Clear the game without using the Auto-9",
+            points = 25
+        )
+        achievement(id = 65662, trigger = triggerClearGameNoContinueExtraLife(),
+            title = "Sweet, Sweet Revenge",
+            description = "Clear the game with an extra life and without using a continue",
             points = 25
         )
     // Various
