@@ -43,6 +43,7 @@
                 ),
                 when = gameStarted() == TRUE
             )
+            && never(lives() == 0xff)
     }
 
     function triggerClearStateWeaponless(stageNumber) {
@@ -83,7 +84,7 @@
 
     achievement(id = 29553, trigger = triggerCollectBonuses(100),
         title = "Bat Credit Card",
-        description = "Earn 100 bonus points in a single playthrough",
+        description = "Collect 100 bonus items in a single game",
         points = 5
     )
 // #endregion Achievements
