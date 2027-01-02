@@ -40,6 +40,8 @@
     function activePlayer() => byte(0x0074) + 1
     function gameState() => byte(0x0046)
         GAME_STATE_GAME_OVER = 0xff
+    function playerSprite() => byte(0x003a)
+        SPRITE_PLANE_EXPLODING = 0xdf
 // #endregion Memory Locations
 
 // #region Triggers
@@ -70,6 +72,14 @@
                 && prev(score00X000()) == glyph2hex["4"]
                 && score00X000() == glyph2hex["5"]
 
+        if (targetScore == 30000)
+            return
+                lives() != LIVES_OVER
+                && prev(activePlayer()) == activePlayer()
+                && scoreX00000() == glyph2hex[" "]
+                && prev(score0X0000()) == glyph2hex["2"]
+                && score0X0000() == glyph2hex["3"]
+
         if (targetScore == 50000)
             return
                 lives() != LIVES_OVER
@@ -79,6 +89,17 @@
                 && score0X0000() == glyph2hex["5"]
 
         return always_false()
+    }
+
+    function triggerScoreDeathless(targetScore) {
+        return
+            triggerScore(targetScore)
+            && unless(
+                once(
+                    playerSprite() == SPRITE_PLANE_EXPLODING
+                    && never(lives() == LIVES_OVER)
+                )
+            )
     }
 // #endregion Triggers
 
@@ -102,6 +123,17 @@
         achievement(id = 135858, trigger = triggerScore(50000),
             title = "Veteran Pilot",
             description = "Score 50000 points.",
+            points = 25
+        )
+    // Deathless Score
+        achievement(id = 135859, trigger = triggerScoreDeathless(15000),
+            title = "Dodge Master",
+            description = "Score 15000 points without dying.",
+            points = 10
+        )
+        achievement(id = 135860, trigger = triggerScoreDeathless(30000),
+            title = "Pilot Samurai",
+            description = "Score 30000 points without dying.",
             points = 25
         )
 // #endregion Achievements
